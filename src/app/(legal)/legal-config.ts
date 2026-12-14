@@ -1,12 +1,11 @@
-// Fill these in before submitting the Meta / LinkedIn app reviews. The legal pages read them.
+// The legal pages read these. Prasaar is built and run by Artors; env vars can override each value.
 export const LEGAL = {
-  /** TODO: the registered legal entity that operates Prasaar, once it exists. */
-  company: process.env.NEXT_PUBLIC_COMPANY_NAME ?? "Prasaar",
+  /** The company that operates Prasaar. */
+  company: process.env.NEXT_PUBLIC_COMPANY_NAME ?? "Artors",
   product: "Prasaar",
-  /** TODO: final domain and inbox once bought (PRD open question). */
-  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "privacy@prasaar.example",
-  /** DPDP Act: a named grievance officer. TODO: name the person. */
-  grievanceOfficer: process.env.NEXT_PUBLIC_GRIEVANCE_OFFICER ?? "Grievance Officer (name to be added)",
-  address: process.env.NEXT_PUBLIC_COMPANY_ADDRESS ?? "Registered office address to be added",
-  updated: "24 October 2026",
+  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "ai@artors.in",
+  /** DPDP Act grievance contact. A named person can be set with NEXT_PUBLIC_GRIEVANCE_OFFICER. */
+  grievanceOfficer: process.env.NEXT_PUBLIC_GRIEVANCE_OFFICER ?? "Grievance Officer",
+  address: process.env.NEXT_PUBLIC_COMPANY_ADDRESS ?? "4th Floor, Sapphire Mall, Gurugram, Haryana, India",
+  updated: "14 December 2026",
 };
