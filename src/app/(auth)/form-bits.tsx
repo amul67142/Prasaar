@@ -2,7 +2,7 @@
 
 import { useFormStatus } from "react-dom";
 import type { ComponentProps, ReactNode } from "react";
-import { siGoogle } from "simple-icons";
+import { siFacebook, siGithub, siGoogle } from "simple-icons";
 import { Glyph } from "@/components/platform-icon";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -70,11 +70,38 @@ export function OrDivider() {
   );
 }
 
-export function GoogleButton({ label }: { label: string }) {
+const OAUTH_LABELS = {
+  google: { name: "Google", icon: siGoogle.path },
+  facebook: { name: "Facebook", icon: siFacebook.path },
+  github: { name: "GitHub", icon: siGithub.path },
+} as const;
+export type OAuthProviderId = keyof typeof OAUTH_LABELS;
+
+/** "Continue with Google / Facebook / GitHub", one small form per provider. */
+export function OAuthButtons({ providers, next, action }: { providers: OAuthProviderId[]; next: string; action: (form: FormData) => Promise<void> }) {
   return (
-    <button type="submit" className="flex h-12 w-full items-center justify-center gap-3 rounded-lg border bg-background text-[15px] font-medium transition hover:bg-muted/60">
-      <Glyph path={siGoogle.path} className="size-5" />
-      {label}
+    <div className="space-y-3">
+      {providers.map((p) => (
+        <form key={p} action={action}>
+          <input type="hidden" name="provider" value={p} />
+          <input type="hidden" name="next" value={next} />
+          <OAuthSubmit provider={p} />
+        </form>
+      ))}
+    </div>
+  );
+}
+
+function OAuthSubmit({ provider }: { provider: OAuthProviderId }) {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      type="submit"
+      disabled={pending}
+      className="flex h-12 w-full items-center justify-center gap-3 rounded-lg border bg-background text-[15px] font-medium transition hover:bg-muted/60 disabled:opacity-60"
+    >
+      <Glyph path={OAUTH_LABELS[provider].icon} className="size-5" />
+      Continue with {OAUTH_LABELS[provider].name}
     </button>
   );
 }

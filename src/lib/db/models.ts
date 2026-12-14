@@ -16,6 +16,8 @@ const userSchema = new Schema(
     name: { type: String, required: true, trim: true },
     passwordHash: String,
     googleId: { type: String, index: { unique: true, sparse: true } },
+    githubId: { type: String, index: { unique: true, sparse: true } },
+    facebookId: { type: String, index: { unique: true, sparse: true } },
     image: String,
     emailVerifiedAt: Date,
     locale: { type: String, enum: ["en", "hi"], default: "en" },

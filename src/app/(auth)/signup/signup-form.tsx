@@ -2,15 +2,26 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
-import { googleAction, signupAction } from "../actions";
-import { Field, FormError, GoogleButton, OrDivider, SubmitButton } from "../form-bits";
+import { oauthAction, signupAction } from "../actions";
+import { Field, FormError, OAuthButtons, OrDivider, SubmitButton, type OAuthProviderId } from "../form-bits";
 
-export function SignupForm({ google }: { google: boolean }) {
+export function SignupForm({ providers }: { providers: OAuthProviderId[] }) {
   const [state, action] = useActionState(signupAction, undefined);
   const fe = state?.fieldErrors ?? {};
   return (
     <>
       <FormError message={state?.error} />
+      {providers.length ? (
+        <>
+          <OAuthButtons providers={providers} next="/channels" action={oauthAction} />
+          <p className="mt-3 text-center text-xs text-muted-foreground">
+            By continuing you agree to the{" "}
+            <Link href="/terms" className="underline" target="_blank">terms</Link> and{" "}
+            <Link href="/privacy" className="underline" target="_blank">privacy policy</Link>.
+          </p>
+          <OrDivider />
+        </>
+      ) : null}
       <form action={action} className="space-y-5">
         <Field label="Your name" name="name" autoComplete="name" placeholder="Enter your name" required error={fe.name} />
         <Field label="Work email" name="email" type="email" autoComplete="email" placeholder="Enter your email" required error={fe.email} />
@@ -35,15 +46,6 @@ export function SignupForm({ google }: { google: boolean }) {
         {fe.consent ? <p className="text-sm text-destructive">{fe.consent}</p> : null}
         <SubmitButton>Create account</SubmitButton>
       </form>
-      {google ? (
-        <>
-          <OrDivider />
-          <form action={googleAction}>
-            <input type="hidden" name="next" value="/channels" />
-            <GoogleButton label="Sign up with Google" />
-          </form>
-        </>
-      ) : null}
     </>
   );
 }

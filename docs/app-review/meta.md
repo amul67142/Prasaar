@@ -33,6 +33,17 @@ Meta asks three things per permission: how the app uses it, how it adds value fo
 they manage. We read the person's app-scoped ID to link the connection to their Prasaar workspace and to process
 deauthorization and data-deletion callbacks. We don't show or store the name or profile picture.
 
+### email — "Continue with Facebook" sign-up and login
+
+**How it's used:** Prasaar's login and sign-up pages offer "Continue with Facebook". We read the person's email
+address to create their Prasaar account, or to log them in to the account that already uses that email. We don't
+email them anything except account messages (verification, password reset, post failure alerts).
+
+**Value to the person:** Sign up and log in with one click, without another password.
+
+**Recording:** log out of Prasaar, go to https://prasaar.artors.in/signup, click **Continue with Facebook**, approve
+Meta's screen, and show that you land in Prasaar logged in with that email (Settings shows it).
+
 ### pages_show_list
 
 **How it's used:** After the person logs in with Facebook, Prasaar lists the Pages they manage (`/me/accounts`) so

@@ -3,7 +3,7 @@
 import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { signIn } from "@/auth";
+import { oauthProviders, signIn } from "@/auth";
 import { isAppError } from "@/lib/errors";
 import { rateLimit } from "@/lib/ratelimit";
 import { createUserWithWorkspace, resetPassword, sendPasswordReset, sendVerificationEmail } from "@/lib/services/accounts";
@@ -36,8 +36,10 @@ export async function loginAction(_: FormState, form: FormData): Promise<FormSta
   }
 }
 
-export async function googleAction(form: FormData) {
-  await signIn("google", { redirectTo: safeNext(form.get("next")) });
+export async function oauthAction(form: FormData) {
+  const provider = String(form.get("provider") ?? "");
+  if (!(oauthProviders as string[]).includes(provider)) return;
+  await signIn(provider, { redirectTo: safeNext(form.get("next")) });
 }
 
 const signupSchema = z.object({

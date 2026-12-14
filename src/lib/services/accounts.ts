@@ -12,6 +12,8 @@ export async function createUserWithWorkspace(input: {
   name: string;
   password?: string;
   googleId?: string;
+  githubId?: string;
+  facebookId?: string;
   image?: string;
   emailVerified?: boolean;
 }) {
@@ -24,6 +26,8 @@ export async function createUserWithWorkspace(input: {
     name: input.name.trim(),
     passwordHash: input.password ? await bcrypt.hash(input.password, 12) : undefined,
     googleId: input.googleId,
+    githubId: input.githubId,
+    facebookId: input.facebookId,
     image: input.image,
     emailVerifiedAt: input.emailVerified ? new Date() : undefined,
     consentAt: new Date(),

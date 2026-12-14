@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { googleEnabled } from "@/auth";
+import { oauthProviders } from "@/auth";
 import { AuthCard, linkClass } from "../form-bits";
 import { SignupForm } from "./signup-form";
 
@@ -20,7 +20,7 @@ export default function SignupPage() {
         </>
       }
     >
-      <SignupForm google={googleEnabled} />
+      <SignupForm providers={oauthProviders} />
     </AuthCard>
   );
 }
