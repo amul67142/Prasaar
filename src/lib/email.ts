@@ -38,7 +38,7 @@ export async function sendEmail(email: Email): Promise<void> {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: optionalEnv("EMAIL_FROM") ?? "Prasaar <noreply@prasaar.app>",
+      from: optionalEnv("EMAIL_FROM") ?? "Prasaar <noreply@prasaar.artors.in>",
       to: [email.to],
       subject: email.subject,
       html,
