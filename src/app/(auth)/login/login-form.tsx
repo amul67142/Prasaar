@@ -11,12 +11,6 @@ export function LoginForm({ next, notice, initialError, providers }: { next: str
     <>
       <FormNotice message={notice} />
       <FormError message={state?.error ?? initialError} />
-      {providers.length ? (
-        <>
-          <OAuthButtons providers={providers} next={next} action={oauthAction} />
-          <OrDivider />
-        </>
-      ) : null}
       <form action={action} className="space-y-6">
         <input type="hidden" name="next" value={next} />
         <Field label="Email" name="email" type="email" autoComplete="email" placeholder="Enter your email" required />
@@ -35,6 +29,12 @@ export function LoginForm({ next, notice, initialError, providers }: { next: str
         />
         <SubmitButton>Log in</SubmitButton>
       </form>
+      {providers.length ? (
+        <>
+          <OrDivider />
+          <OAuthButtons providers={providers} next={next} action={oauthAction} />
+        </>
+      ) : null}
     </>
   );
 }

@@ -77,10 +77,10 @@ const OAUTH_LABELS = {
 } as const;
 export type OAuthProviderId = keyof typeof OAUTH_LABELS;
 
-/** "Continue with Google / Facebook / GitHub", one small form per provider. */
+/** A row of logo-only Google / Facebook / GitHub buttons, one small form each. */
 export function OAuthButtons({ providers, next, action }: { providers: OAuthProviderId[]; next: string; action: (form: FormData) => Promise<void> }) {
   return (
-    <div className="space-y-3">
+    <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${providers.length}, minmax(0, 1fr))` }}>
       {providers.map((p) => (
         <form key={p} action={action}>
           <input type="hidden" name="provider" value={p} />
@@ -98,10 +98,11 @@ function OAuthSubmit({ provider }: { provider: OAuthProviderId }) {
     <button
       type="submit"
       disabled={pending}
-      className="flex h-12 w-full items-center justify-center gap-3 rounded-lg border bg-background text-[15px] font-medium transition hover:bg-muted/60 disabled:opacity-60"
+      aria-label={`Continue with ${OAUTH_LABELS[provider].name}`}
+      title={`Continue with ${OAUTH_LABELS[provider].name}`}
+      className="flex h-11 w-full items-center justify-center rounded-lg border bg-background transition hover:bg-muted/60 disabled:opacity-60"
     >
       <Glyph path={OAUTH_LABELS[provider].icon} className="size-5" />
-      Continue with {OAUTH_LABELS[provider].name}
     </button>
   );
 }
