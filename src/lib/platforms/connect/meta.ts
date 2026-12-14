@@ -7,7 +7,8 @@ import type { ConnectCandidate } from "../types";
 import type { FacebookCredentials, FacebookMeta } from "../facebook";
 
 // Facebook Pages only. Instagram connects through Instagram Login (connect/instagram.ts).
-export const META_SCOPES = ["pages_show_list", "pages_manage_posts", "pages_read_engagement", "business_management"];
+// pages_manage_engagement covers the optional first comment on a published post.
+export const META_SCOPES = ["pages_show_list", "pages_manage_posts", "pages_read_engagement", "pages_manage_engagement", "business_management"];
 
 const redirectUri = () => `${appUrl()}/api/connect/meta/callback`;
 
