@@ -10,10 +10,11 @@ On 15 December 2026, 2 of the 100 were used.
 
 ## Steps, in this order
 
-1. [ ] **Verify branding.** Open [Branding](https://console.cloud.google.com/auth/branding?project=grand-store-353915) and click
+1. [x] (done 15 December 2026) **Verify branding.** Open [Branding](https://console.cloud.google.com/auth/branding?project=grand-store-353915) and click
        **Verify branding**. Step 4 stays greyed out until this is done.
-2. [ ] **Record the demo video** using the script below. Upload it to YouTube as **Unlisted**.
-3. [ ] **Fill in [Data access](https://console.cloud.google.com/auth/scopes?project=grand-store-353915).** Paste the text below under
+2. [x] (done 15 December 2026: https://youtu.be/RCgbIIACEcY, on the Amul Sharma channel) **Record the demo video** using the script below.
+       Upload it to YouTube as **Unlisted**. Keep it there until Google has approved the app.
+3. [x] (done 15 December 2026, text and video link saved) **Fill in [Data access](https://console.cloud.google.com/auth/scopes?project=grand-store-353915).** Paste the text below under
        "How will the scopes be used?", paste the video link, and click **Save**.
 4. [ ] **Submit.** Open [Verification centre](https://console.cloud.google.com/auth/verification?project=grand-store-353915) and click
        **Prepare for verification**, then follow it to the end.

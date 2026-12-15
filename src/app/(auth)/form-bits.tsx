@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { useFormStatus } from "react-dom";
 import type { ComponentProps, ReactNode } from "react";
-import { siFacebook, siGithub, siGoogle } from "simple-icons";
+import { siFacebook, siGithub } from "simple-icons";
 import { Glyph } from "@/components/platform-icon";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -71,7 +72,8 @@ export function OrDivider() {
 }
 
 const OAUTH_LABELS = {
-  google: { name: "Google", icon: siGoogle.path },
+  // Google's branding rules require its own colour logo on white, so it has no single-colour glyph.
+  google: { name: "Google", icon: null },
   facebook: { name: "Facebook", icon: siFacebook.path },
   github: { name: "GitHub", icon: siGithub.path },
 } as const;
@@ -94,15 +96,19 @@ export function OAuthButtons({ providers, next, action }: { providers: OAuthProv
 
 function OAuthSubmit({ provider }: { provider: OAuthProviderId }) {
   const { pending } = useFormStatus();
+  const { name, icon } = OAUTH_LABELS[provider];
   return (
     <button
       type="submit"
       disabled={pending}
-      aria-label={`Continue with ${OAUTH_LABELS[provider].name}`}
-      title={`Continue with ${OAUTH_LABELS[provider].name}`}
-      className="flex h-11 w-full items-center justify-center rounded-lg border bg-background transition hover:bg-muted/60 disabled:opacity-60"
+      aria-label={`Continue with ${name}`}
+      title={`Continue with ${name}`}
+      className={cn(
+        "flex h-11 w-full items-center justify-center rounded-lg border transition disabled:opacity-60",
+        icon ? "bg-background hover:bg-muted/60" : "bg-white hover:bg-neutral-50",
+      )}
     >
-      <Glyph path={OAUTH_LABELS[provider].icon} className="size-5" />
+      {icon ? <Glyph path={icon} className="size-5" /> : <Image src="/google-g.png" alt="" width={20} height={20} loading="eager" className="h-5 w-auto" />}
     </button>
   );
 }
