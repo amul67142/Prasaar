@@ -38,8 +38,12 @@ async function Content({ searchParams }: { searchParams: PageProps<"/channels">[
           <EmptyState
             icon={<Link2 />}
             title="No channels yet"
-            description="Connect a LinkedIn, YouTube, Telegram, Bluesky or Mastodon account to start posting. Facebook and Instagram are coming soon."
-            action={manage ? <ConnectButton /> : undefined}
+            description={
+              closed.length
+                ? "Connect a LinkedIn, YouTube, Telegram, Bluesky or Mastodon account to start posting. Facebook and Instagram are coming soon."
+                : "Connect a Facebook Page, Instagram, LinkedIn, YouTube, Telegram, Bluesky or Mastodon account to start posting."
+            }
+            action={manage ? <ConnectButton closed={closed} /> : undefined}
           />
         </div>
       ) : (
