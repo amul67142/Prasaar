@@ -9,6 +9,33 @@ Meta asks three things per permission: how the app uses it, how it adds value fo
 
 ---
 
+## Where it stands (15 December 2026)
+
+A draft request is saved in Meta: [App Review > Requests](https://developers.facebook.com/apps/1641881587565876/app-review/submissions/?submission_id=1693656135721754&business_id=1007407678411160).
+**Not submitted yet.** Submit everything together once, not in parts.
+
+- [x] Both videos recorded: `.data/meta-demo/prasaar-facebook-demo.mp4` and `prasaar-instagram-demo.mp4` (on this computer only).
+- [x] Text, video and agreement saved for `pages_show_list`, `pages_read_engagement`, `instagram_business_basic`,
+      `instagram_business_content_publish` and `instagram_business_manage_insights`.
+- [x] Data handling answered: providers Vercel, MongoDB and Resend; responsible entity BigLead, India; no data given to
+      authorities; no written policy for such requests.
+- [x] App icon, Website platform (`https://prasaar.site/`) and `META_TESTERS` set.
+- [ ] **Add the other five** when Meta unlocks their buttons, up to 2 days after their first API call (made on 15 December):
+      `pages_manage_posts`, `pages_manage_engagement`, `pages_read_user_content`, `business_management`,
+      `instagram_business_manage_comments`. On 15 December the four Facebook ones were also called directly in the Graph API Explorer
+      (`me/businesses`, `me/feed` with comments, an unpublished post, a comment on the demo post); all succeeded.
+- [x] Advanced access for `public_profile` granted.
+- [x] [Data Use Checkup](https://developers.facebook.com/apps/data-use-checkup/?app_id=1641881587565876) completed (Meta asks again every year).
+- [x] Advanced access for `email` granted.
+- [x] Reviewer account `amul67142+meta@gmail.com` created and verified; Facebook and Instagram are open for it.
+- [x] Reviewer's password typed into Meta by the owner. If it is ever changed in Prasaar, change it in Meta's Reviewer instructions too.
+- [ ] **Submit for review.** Don't change the app's settings while Meta is reviewing.
+
+The data handling answer names BigLead and the privacy policy names Artors. The owner says BigLead is operated by Artors
+(15 December 2026); the privacy policy doesn't say so yet.
+
+---
+
 ## 1. Before you submit
 
 - [ ] **Settings → Basic**: app icon = `brand/prasaar-icon-square-1024.png`, category = Utility and productivity,
@@ -171,14 +198,14 @@ to members of the person's Prasaar workspace.
   AES-256-GCM), IDs and permalinks of posts Prasaar published, and their engagement counts.
 - **Why:** only to publish the person's scheduled posts and show them their results.
 - **Sharing:** none. No data is sold or used for ads.
-- **Processors:** Vercel (hosting, Mumbai region), MongoDB Atlas (database), Cloudflare R2 (the person's uploaded
-  media), Upstash (job queue). All under contract, used only to run Prasaar.
+- **Processors of Meta data:** Vercel (hosting, Mumbai region), MongoDB Atlas (database, Mumbai), Resend (failure emails name
+  the Page or account). Cloudflare R2 (the person's uploaded media) and Upstash (job queue, only our own post ID) get no Meta data.
 - **Retention / deletion:** removing a channel in Prasaar deletes it and its tokens at once. Deauthorizing the app
   on Facebook or Instagram (callback at `/api/meta/deauthorize`) immediately stops all posting to those accounts.
   A data-deletion request (callback at `/api/meta/data-deletion`) deletes the stored accounts and their tokens; the
   person can also email ai@artors.in. Publish logs are kept 90 days.
 - **Security:** HTTPS everywhere, tokens encrypted at rest, workspace-scoped access with roles, signed upload URLs.
-- **Responsible entity:** Artors, Gurugram, India.
+- **Responsible entity:** BigLead, India (the user's answer on 15 December 2026).
 
 ---
 

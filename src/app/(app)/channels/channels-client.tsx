@@ -12,6 +12,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { ChannelAvatar, Glyph, PlatformIcon, UPCOMING } from "@/components/platform-icon";
 import { StatusBadge } from "@/components/status-badge";
 import { cn } from "@/lib/utils";
+import { formatHandle } from "@/lib/format";
 import { PLATFORMS, PLATFORM_INFO, type Platform } from "@/lib/platforms/catalog";
 import type { ChannelView } from "@/lib/services/channels";
 import { connectBlueskyAction, connectTelegramAction, removeChannelAction, testChannelAction } from "./actions";
@@ -313,7 +314,7 @@ export function ChannelRow({ channel: c, manage, expiresLabel }: { channel: Chan
         <p className="mt-0.5 flex items-center gap-1.5 truncate text-[15px] text-muted-foreground">
           <PlatformIcon platform={c.platform} size="sm" />
           {PLATFORM_INFO[c.platform].label}
-          {c.username ? <span className="truncate">· @{c.username}</span> : null}
+          {c.username ? <span className="truncate">· {formatHandle(c.username)}</span> : null}
         </p>
         {c.status !== "active" && c.lastError ? <p className="mt-1 text-sm text-destructive">{c.lastError}</p> : null}
         {c.status === "active" && expiresLabel ? <p className="mt-1 text-xs text-muted-foreground">Login valid until {expiresLabel}</p> : null}

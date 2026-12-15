@@ -15,6 +15,7 @@ import { getPostGroup, getPostLogs } from "@/lib/services/posts";
 import { formatInTz } from "@/lib/time";
 import { METRIC_KEYS, METRIC_LABELS } from "@/lib/platforms/analytics-info";
 import { MediaThumb } from "../../compose/media-strip";
+import { AutoRefresh } from "./auto-refresh";
 import { PostActions, RetryButton } from "./post-actions";
 
 export const metadata: Metadata = { title: "Post" };
@@ -33,12 +34,16 @@ async function Detail({ params }: { params: PageProps<"/posts/[id]">["params"] }
   const channelOf = new Map(channels.map((c) => [c.id, c]));
   const fmt = (iso?: string) => (iso ? formatInTz(iso, ctx.timezone, "EEE d MMM yyyy, h:mm a") : "—");
   const editable = ["draft", "scheduled", "failed"].includes(group.status) && !group.posts.some((p) => ["publishing", "published"].includes(p.status));
+  // Still to be sent: the page keeps itself up to date until the last account is done.
+  const sending = ["scheduled", "publishing"].includes(group.status) || group.posts.some((p) => ["scheduled", "publishing", "retrying"].includes(p.status));
+  const dueAt = group.posts.find((p) => p.status === "scheduled")?.scheduledAt ?? group.scheduledAt ?? group.createdAt;
   const targets = group.posts.length
     ? group.posts
     : group.channelIds.map((cid) => ({ id: cid, channelId: cid, platform: channelOf.get(cid)?.platform, status: "draft" as const, attempts: 0 }));
 
   return (
     <>
+      {sending ? <AutoRefresh dueAt={dueAt} /> : null}
       <PageHeader
         title={group.status === "draft" ? "Draft" : "Post"}
         description={

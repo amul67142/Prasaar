@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChannelAvatar, PlatformIcon } from "@/components/platform-icon";
 import { cn } from "@/lib/utils";
+import { formatHandle } from "@/lib/format";
 import { PLATFORM_INFO, type Platform } from "@/lib/platforms/catalog";
 import type { PostFormat } from "@/lib/platforms/rules";
 import type { ChannelView } from "@/lib/services/channels";
@@ -63,7 +64,7 @@ export function Preview({
           <div className="min-w-0 leading-tight">
             <p className="truncate text-sm font-medium">{current.displayName}</p>
             <p className="truncate text-xs text-muted-foreground">
-              {current.username ? `@${current.username}` : PLATFORM_INFO[platform].label}
+              {current.username ? formatHandle(current.username) : PLATFORM_INFO[platform].label}
               {format !== "feed" ? ` · ${format === "reel" ? "Reel" : "Story"}` : ""}
             </p>
           </div>

@@ -16,7 +16,7 @@ On 15 December 2026, 2 of the 100 were used.
        Upload it to YouTube as **Unlisted**. Keep it there until Google has approved the app.
 3. [x] (done 15 December 2026, text and video link saved) **Fill in [Data access](https://console.cloud.google.com/auth/scopes?project=grand-store-353915).** Paste the text below under
        "How will the scopes be used?", paste the video link, and click **Save**.
-4. [ ] **Submit.** Open [Verification centre](https://console.cloud.google.com/auth/verification?project=grand-store-353915) and click
+4. [x] (submitted 15 December 2026, under review; Google says up to 4-6 weeks, first email within 3-5 days) **Submit.** Open [Verification centre](https://console.cloud.google.com/auth/verification?project=grand-store-353915) and click
        **Prepare for verification**, then follow it to the end.
 5. [ ] Answer Google's emails. They often ask for a clearer video or more detail.
 

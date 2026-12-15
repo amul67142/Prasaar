@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ChannelAvatar } from "@/components/platform-icon";
+import { formatHandle } from "@/lib/format";
 import { PLATFORM_INFO, type Platform } from "@/lib/platforms/catalog";
 import { confirmConnectionAction } from "../../actions";
 
@@ -42,7 +43,7 @@ export function PickAccounts({ pendingId, candidates }: { pendingId: string; can
                   <span className="block truncate text-sm font-medium">{c.displayName}</span>
                   <span className="block truncate text-xs text-muted-foreground">
                     {PLATFORM_INFO[c.platform].label}
-                    {c.username ? ` · @${c.username}` : ""}
+                    {c.username ? ` · ${formatHandle(c.username)}` : ""}
                     {c.alreadyConnected ? " · already connected (will refresh its login)" : ""}
                   </span>
                   {c.unavailableReason ? <span className="block text-xs text-amber-700">{c.unavailableReason}</span> : null}
