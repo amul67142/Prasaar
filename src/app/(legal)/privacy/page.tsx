@@ -44,19 +44,38 @@ export default function PrivacyPage() {
         ask us to delete Facebook and Instagram data using our <a href="/data-deletion">data deletion</a> page.
       </p>
 
-      <h2>YouTube</h2>
+      <h2 id="google">YouTube and Google data</h2>
       <p>
-        {LEGAL.product} uses YouTube API Services to upload the videos you schedule to your YouTube channel. By connecting a channel you agree to the{" "}
-        <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>, and Google&apos;s use of your data is governed by the{" "}
-        <a href="https://policies.google.com/privacy">Google Privacy Policy</a>. We store your channel&apos;s name, ID and picture, and an access token that lets us upload on your behalf.
-        We don&apos;t read or change anything else on your channel. Disconnecting the channel in {LEGAL.product} deletes the token; you can also revoke our access at any time from{" "}
-        <a href="https://myaccount.google.com/permissions">Google security settings</a>.
+        {LEGAL.product} uses YouTube API Services. By connecting a channel you agree to the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>, and Google&apos;s
+        use of your data is governed by the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.
+      </p>
+      <p>What we access, and why:</p>
+      <ul>
+        <li>Your channel&apos;s name, handle, ID and picture, to show which channel you connected.</li>
+        <li>Permission to upload videos, with the title, description, thumbnail and settings you choose, at the time you choose.</li>
+        <li>The names of your playlists, so you can pick one for a video. If you do, we add that video to it.</li>
+        <li>Your subscriber count, and the views, likes and comment counts of videos posted through {LEGAL.product}, to show on your Analytics page.</li>
+        <li>If you log in with Google: your name, email address, picture and Google account ID.</li>
+      </ul>
+      <p>
+        We don&apos;t edit or delete videos already on your channel, or read your comments, messages or watch history. We store the access tokens (encrypted), the channel details, links to
+        your published videos and the counts above. We don&apos;t sell Google user data, use it for advertising or credit decisions, or use it to train AI models. We share it only with the
+        hosting providers that run {LEGAL.product}, the members of your workspace, and any app or AI assistant you give one of your {LEGAL.product} API keys. Our staff read it only if you ask for
+        help, for security, or where the law requires it.
+      </p>
+      <p>
+        {LEGAL.product}&apos;s use and transfer to any other app of information received from Google APIs will adhere to the{" "}
+        <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.
+      </p>
+      <p>
+        Disconnecting the channel in {LEGAL.product} deletes its tokens. You can also revoke our access at any time from{" "}
+        <a href="https://myaccount.google.com/permissions">Google security settings</a>. To have the stored channel details and counts deleted too, email {LEGAL.contactEmail}; we do it within 7 days.
       </p>
 
       <h2>Where your data is stored</h2>
       <p>
-        Our database and application servers run in Mumbai, India. Media files are stored on our servers and served through a content delivery network, because the platforms fetch
-        images and videos by public link. We use service providers for hosting, email delivery and error tracking, bound by contracts to protect your data.
+        Our database and application servers run in Mumbai, India. Media files are stored with a cloud storage provider and served by public link, because the platforms fetch
+        images and videos that way. We use service providers for hosting, email delivery and error tracking, bound by contracts to protect your data.
       </p>
 
       <h2>How long we keep it</h2>

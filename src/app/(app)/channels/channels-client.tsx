@@ -52,6 +52,19 @@ function useConnect() {
   return { start, dialogs };
 }
 
+/** YouTube's API terms ask for these links where people connect a channel. */
+function YouTubeNotice() {
+  const link = "underline underline-offset-2 hover:text-foreground";
+  return (
+    <p className="text-xs text-muted-foreground">
+      YouTube: we upload the videos you schedule and read your playlist names, subscriber count and stats of those videos. By connecting you agree to the{" "}
+      <a className={link} href="https://www.youtube.com/t/terms" target="_blank" rel="noreferrer">YouTube Terms of Service</a>. See the{" "}
+      <a className={link} href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Google Privacy Policy</a> and{" "}
+      <a className={link} href="/privacy#google" target="_blank">how we use your data</a>.
+    </p>
+  );
+}
+
 export function ConnectButton({ closed = [] }: { closed?: Platform[] }) {
   const [open, setOpen] = useState(false);
   const { start, dialogs } = useConnect();
@@ -89,6 +102,7 @@ export function ConnectButton({ closed = [] }: { closed?: Platform[] }) {
               );
             })}
           </div>
+          <YouTubeNotice />
           <p className="text-xs text-muted-foreground">Coming soon: {UPCOMING.map((u) => u.label).join(", ")}, Google Business Profile.</p>
         </DialogContent>
       </Dialog>
@@ -145,6 +159,12 @@ export function PlatformStrip({ counts, manage, closed = [] }: { counts: Record<
           <TooltipContent>{u.label}: coming soon</TooltipContent>
         </Tooltip>
       ))}
+      {/* These icons and Reconnect go straight to Google, without the dialog above. */}
+      {manage ? (
+        <div className="w-full">
+          <YouTubeNotice />
+        </div>
+      ) : null}
       {dialogs}
     </div>
   );
