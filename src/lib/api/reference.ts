@@ -6,7 +6,13 @@ export interface Endpoint {
   summary: string;
   detail?: string;
   example?: string;
+  /** Success status; 200 unless set. */
+  status?: 201;
+  query?: { name: string; about: string; values?: readonly (string | number)[] }[];
 }
+
+const GROUP_STATUS_VALUES = ["draft", "scheduled", "publishing", "published", "partially_published", "failed"] as const;
+const PLATFORM_VALUES = ["instagram", "facebook", "linkedin", "youtube", "telegram", "bluesky", "mastodon"] as const;
 
 export const ENDPOINTS: Endpoint[] = [
   { method: "GET", path: "/me", summary: "The workspace this key acts in, your role, timezone and plan limits." },
@@ -17,22 +23,37 @@ export const ENDPOINTS: Endpoint[] = [
     method: "POST",
     path: "/posts",
     summary: "Create a post: draft, scheduled, queued or published now.",
+    status: 201,
     detail: "Send an Idempotency-Key header so a retry never creates a second post. Returns 201 with the post.",
   },
-  { method: "GET", path: "/posts", summary: "List posts, newest first.", detail: "Query: status, platform, from, to (ISO 8601), limit (≤100), cursor." },
+  {
+    method: "GET",
+    path: "/posts",
+    summary: "List posts, newest first.",
+    detail: "Query: status, platform, from, to (ISO 8601), limit (≤100), cursor.",
+    query: [
+      { name: "status", about: "Only posts in this state.", values: GROUP_STATUS_VALUES },
+      { name: "platform", about: "Only posts going to this platform.", values: PLATFORM_VALUES },
+      { name: "from", about: "Scheduled on or after this time (ISO 8601 with offset)." },
+      { name: "to", about: "Scheduled on or before this time (ISO 8601 with offset)." },
+      { name: "limit", about: "Posts per page, 1 to 100. Default 25." },
+      { name: "cursor", about: "nextCursor from the previous page." },
+    ],
+  },
   { method: "GET", path: "/posts/{id}", summary: "One post with each account's delivery status, permalink, error and stats." },
   { method: "PATCH", path: "/posts/{id}", summary: "Change a draft or scheduled post. Only the fields you send change." },
   { method: "DELETE", path: "/posts/{id}", summary: "Delete a post. Copies already published stay on the platforms." },
   { method: "POST", path: "/posts/{id}/retry", summary: "Retry every failed delivery of a post." },
-  { method: "POST", path: "/media/import", summary: "Copy a public https image, video or PDF into the media library.", example: `{ "url": "https://example.com/photo.jpg" }` },
+  { method: "POST", path: "/media/import", summary: "Copy a public https image, video or PDF into the media library.", example: `{ "url": "https://example.com/photo.jpg" }`, status: 201 },
   {
     method: "POST",
     path: "/media",
     summary: "Start an upload of a local file: returns a media id and a signed PUT URL.",
     example: `{ "filename": "reel.mp4", "mime": "video/mp4", "sizeBytes": 18234567 }`,
+    status: 201,
   },
   { method: "POST", path: "/media/{id}/complete", summary: "After the PUT: checks the file and marks it ready to attach." },
-  { method: "GET", path: "/analytics", summary: "Likes, comments, shares, views, reach, followers and top posts.", detail: "Query: range = 7, 30 or 90 (days)." },
+  { method: "GET", path: "/analytics", summary: "Likes, comments, shares, views, reach, followers and top posts.", detail: "Query: range = 7, 30 or 90 (days).", query: [{ name: "range", about: "Days to cover. Default 30.", values: [7, 30, 90] }] },
 ];
 
 export const POST_FIELDS: { name: string; type: string; about: string }[] = [
@@ -57,16 +78,36 @@ export const POST_FIELDS: { name: string; type: string; about: string }[] = [
 export const ERROR_CODES: { code: string; status: number; about: string }[] = [
   { code: "UNAUTHORIZED", status: 401, about: "Missing, unknown or revoked key." },
   { code: "FORBIDDEN", status: 403, about: "Your role in this workspace can't do that (e.g. a viewer creating posts)." },
+  { code: "NO_WORKSPACE", status: 403, about: "The key's owner no longer belongs to its workspace." },
   { code: "WORKSPACE_NOT_FOUND", status: 404, about: "The workspace you named isn't one this key can use." },
+  { code: "NOT_FOUND", status: 404, about: "No post or media with that id in this workspace." },
+  { code: "INVALID_JSON", status: 400, about: "The body isn't valid JSON." },
   { code: "INVALID_REQUEST", status: 400, about: "A field is missing, has the wrong type, or isn't a known field." },
   { code: "VALIDATION_FAILED", status: 422, about: "The post breaks a platform's rules. details lists the problems per account." },
   { code: "CHANNEL_NOT_CONNECTED", status: 400, about: "No active account on a platform you named." },
+  { code: "CHANNEL_NOT_ACTIVE", status: 400, about: "An account needs to be reconnected in the dashboard first (409 when retrying)." },
+  { code: "CHANNEL_NOT_FOUND", status: 400, about: "A channel id isn't in this workspace. INVALID_ID means it isn't an id at all." },
+  { code: "NO_CHANNELS", status: 400, about: "A post with a time needs at least one account." },
   { code: "AMBIGUOUS_TIME", status: 400, about: "More than one of scheduledAt, publishNow, queue, draft." },
+  { code: "SCHEDULED_TIME_IN_PAST", status: 400, about: "scheduledAt has already passed." },
+  { code: "QUEUE_NO_SLOTS", status: 400, about: "No posting times are set on the Queue page. QUEUE_FULL: none free in the next 90 days." },
+  { code: "POST_NOT_EDITABLE", status: 409, about: "The post is publishing or already published." },
+  { code: "POST_PUBLISHING", status: 409, about: "Can't delete a post while it is being sent. Try again in a minute." },
+  { code: "NOTHING_TO_RETRY", status: 409, about: "None of the post's deliveries have failed." },
+  { code: "MEDIA_TYPE_UNSUPPORTED", status: 400, about: "Not a JPEG, PNG, GIF, WebP, MP4, MOV or PDF." },
+  { code: "MEDIA_TOO_LARGE", status: 413, about: "Over the limit: images 20 MB, PDFs 100 MB, videos per plan (Free: 100 MB)." },
+  { code: "MEDIA_NOT_FOUND", status: 400, about: "An attached media id doesn't exist in this workspace." },
+  { code: "MEDIA_NOT_READY", status: 400, about: "An attached file hasn't finished uploading." },
+  { code: "UPLOAD_MISSING", status: 409, about: "complete was called before the file arrived." },
+  { code: "MEDIA_URL_INVALID", status: 400, about: "A media URL isn't a public https link." },
+  { code: "MEDIA_FETCH_FAILED", status: 400, about: "A media URL didn't return a file." },
+  { code: "IDEMPOTENCY_IN_PROGRESS", status: 409, about: "The first request with this Idempotency-Key is still running." },
   { code: "IDEMPOTENCY_KEY_REUSED", status: 422, about: "That Idempotency-Key was used for a different request." },
   { code: "CHANNEL_LIMIT", status: 402, about: "The plan's connected-account limit is reached (Free: 3)." },
   { code: "POST_LIMIT", status: 402, about: "The plan's posts this month are used up (Free: 20)." },
   { code: "SCHEDULE_TOO_FAR", status: 400, about: "scheduledAt is further ahead than the plan allows (Free: 30 days)." },
   { code: "RATE_LIMITED", status: 429, about: "Over 300 requests a minute for this key. Wait for Retry-After seconds." },
+  { code: "INTERNAL", status: 500, about: "A fault on our side. Safe to retry with the same Idempotency-Key." },
 ];
 
 export function docsMarkdown(base: string, apiRoot: string): string {

@@ -16,7 +16,8 @@
     "youtube:check": "tsx --tsconfig scripts/tsconfig.json scripts/youtube-check.mts",
     "analytics:check": "tsx --tsconfig scripts/tsconfig.json --env-file=.env.local scripts/analytics-check.mts",
     "ingest:smoke": "tsx --tsconfig scripts/tsconfig.json --env-file=.env.local scripts/ingest-smoke.mts",
-    "api:check": "tsx --tsconfig scripts/tsconfig.json --env-file=.env.local scripts/api-check.mts"
+    "api:check": "tsx --tsconfig scripts/tsconfig.json --env-file=.env.local scripts/api-check.mts",
+    "api:test": "tsx --tsconfig scripts/tsconfig.json --env-file=.env.local scripts/api-test.mts"
   },
   "dependencies": {
     "@atproto/api": "^0.29.4",

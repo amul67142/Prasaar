@@ -39,11 +39,12 @@ export function GET() {
       parameters: [
         ...params,
         { name: "X-Prasaar-Workspace", in: "header", required: false, schema: { type: "string" }, description: "Agency keys: workspace id or exact name." },
+        ...(e.query ?? []).map((q) => ({ name: q.name, in: "query", required: false, description: q.about, schema: q.values ? { type: typeof q.values[0] === "number" ? "integer" : "string", enum: q.values } : { type: "string" } })),
         ...(e.method === "POST" && e.path === "/posts" ? [{ name: "Idempotency-Key", in: "header", required: false, schema: { type: "string", maxLength: 200 } }] : []),
       ],
       requestBody: body,
       responses: {
-        [e.method === "POST" && (e.path === "/posts" || e.path === "/media") ? "201" : "200"]: { description: "OK", content: { "application/json": { schema: { type: "object" } } } },
+        [String(e.status ?? 200)]: { description: "OK", content: { "application/json": { schema: { type: "object" } } } },
         default: { description: "Error", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
       },
     };
@@ -53,7 +54,7 @@ export function GET() {
     info: {
       title: "Prasaar API",
       version: "1.0.0",
-      description: "Schedule and publish posts to Instagram, Facebook Pages, LinkedIn, YouTube, Telegram, Bluesky and Mastodon. Docs: " + appUrl() + "/docs",
+      description: "Schedule and publish posts to LinkedIn, YouTube, Telegram, Bluesky and Mastodon (Instagram and Facebook Pages are coming soon). Docs: " + appUrl() + "/docs",
     },
     servers: [{ url: `${apiUrl()}/v1` }],
     security: [{ bearer: [] }],

@@ -157,7 +157,8 @@ export async function deleteMedia(ctx: Ctx, id: string) {
 export async function loadPostMedia(workspaceId: Types.ObjectId, ids: (string | Types.ObjectId)[]): Promise<MediaDoc[]> {
   if (ids.length === 0) return [];
   await db();
-  const docs = await Media.find({ _id: { $in: ids }, workspaceId }).lean();
+  // Malformed ids can't match anything; leaving them in would make the query throw.
+  const docs = await Media.find({ _id: { $in: ids.filter((id) => Types.ObjectId.isValid(id)) }, workspaceId }).lean();
   const byId = new Map(docs.map((d) => [d._id.toString(), d as MediaDoc]));
   return ids.map((id, i) => {
     const doc = byId.get(id.toString());

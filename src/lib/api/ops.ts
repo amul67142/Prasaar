@@ -3,7 +3,7 @@ import { z } from "zod";
 import { db } from "../db/mongo";
 import { Channel, Post, PostGroup, Workspace, Types, type PostGroupDoc } from "../db/models";
 import { appUrl } from "../env";
-import { AppError, notFound } from "../errors";
+import { AppError, isAppError, notFound } from "../errors";
 import { planLimits } from "../plans";
 import { ANALYTICS_SUPPORT } from "../platforms/analytics-info";
 import { PLATFORM_INFO, PLATFORMS } from "../platforms/catalog";
@@ -213,7 +213,7 @@ const listSchema = z.object({
   from: z.iso.datetime({ offset: true }).optional(),
   to: z.iso.datetime({ offset: true }).optional(),
   limit: z.coerce.number().int().min(1).max(100).optional(),
-  cursor: z.string().optional(),
+  cursor: z.string().regex(/^[a-f0-9]{24}$/, "use nextCursor from the previous page").optional(),
 });
 export type ListPostsInput = z.input<typeof listSchema>;
 
@@ -228,7 +228,7 @@ export async function listPostsOp(ctx: Ctx, raw: ListPostsInput) {
     filter.channelIds = { $in: ids };
   }
   if (q.from || q.to) filter.scheduledAt = { ...(q.from ? { $gte: new Date(q.from) } : {}), ...(q.to ? { $lte: new Date(q.to) } : {}) };
-  if (q.cursor && Types.ObjectId.isValid(q.cursor)) filter._id = { $lt: new Types.ObjectId(q.cursor) };
+  if (q.cursor) filter._id = { $lt: new Types.ObjectId(q.cursor) };
 
   const limit = q.limit ?? 25;
   const docs = (await PostGroup.find(filter).sort({ _id: -1 }).limit(limit + 1).lean()) as (PostGroupDoc & { createdAt: Date })[];
@@ -309,6 +309,29 @@ function mediaJson(m: MediaView) {
 
 const MAX_IMPORT_BYTES = 300 * 1024 * 1024;
 
+const tooLarge = () => new AppError("MEDIA_TOO_LARGE", "That file is over 300 MB.", 413, "mediaUrls");
+
+/** Reads a body of unknown length, giving up as soon as it passes the limit. */
+async function readCapped(stream: ReadableStream<Uint8Array>): Promise<Buffer> {
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for await (const chunk of stream as unknown as AsyncIterable<Uint8Array>) {
+    size += chunk.length;
+    if (size > MAX_IMPORT_BYTES) throw tooLarge();
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks);
+}
+
+function filenameFrom(url: string): string {
+  const last = new URL(url).pathname.split("/").pop() || "file";
+  try {
+    return decodeURIComponent(last).slice(0, 120);
+  } catch {
+    return last.slice(0, 120);
+  }
+}
+
 /**
  * Downloads a public https file and stores it in the workspace's media library. Each
  * redirect is checked again, so a URL can't bounce the server into a private network.
@@ -318,8 +341,14 @@ export async function importMediaFromUrl(ctx: Ctx, rawUrl: string) {
   let url = rawUrl;
   let res: Response | undefined;
   for (let hop = 0; hop < 4; hop++) {
-    await assertPublicHttpsOrigin(url, "media URL");
-    res = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(60_000) });
+    await assertPublicHttpsOrigin(url, "media URL").catch((err) => {
+      throw isAppError(err) ? new AppError("MEDIA_URL_INVALID", `${err.message} Media URLs must be public https links.`, 400, "mediaUrls") : err;
+    });
+    try {
+      res = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(60_000) });
+    } catch {
+      throw new AppError("MEDIA_FETCH_FAILED", `Couldn't download ${rawUrl}: the server didn't answer.`, 400, "mediaUrls");
+    }
     if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
       url = new URL(res.headers.get("location")!, url).toString();
       continue;
@@ -330,11 +359,11 @@ export async function importMediaFromUrl(ctx: Ctx, rawUrl: string) {
 
   const mime = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
   const declared = Number(res.headers.get("content-length"));
-  // Without a length we must buffer to learn the size; cap it so a stream can't exhaust memory.
-  const body = Number.isFinite(declared) && declared > 0 ? null : Buffer.from(await res.arrayBuffer());
+  // Without a usable length (none sent, or that of a compressed body) we must buffer to learn the size.
+  const body = Number.isFinite(declared) && declared > 0 && !res.headers.get("content-encoding") ? null : await readCapped(res.body);
   const sizeBytes = body ? body.length : declared;
-  if (sizeBytes > MAX_IMPORT_BYTES) throw new AppError("MEDIA_TOO_LARGE", "That file is over 300 MB.", 413, "mediaUrls");
-  const filename = decodeURIComponent(new URL(url).pathname.split("/").pop() || "file").slice(0, 120);
+  if (sizeBytes > MAX_IMPORT_BYTES) throw tooLarge();
+  const filename = filenameFrom(url);
 
   const { media, upload } = await createUpload(ctx, { filename, mime, sizeBytes });
   const put = await fetch(upload.url, {
@@ -351,9 +380,11 @@ export async function importMediaFromUrl(ctx: Ctx, rawUrl: string) {
 
 // ---------- analytics ----------
 
-export async function analyticsOp(ctx: Ctx, rangeDays?: number) {
-  const range = (ANALYTICS_RANGES as readonly number[]).includes(rangeDays ?? 30) ? ((rangeDays ?? 30) as AnalyticsRange) : 30;
-  const a = await getAnalytics(ctx, range);
+export async function analyticsOp(ctx: Ctx, rangeDays = 30) {
+  if (!(ANALYTICS_RANGES as readonly number[]).includes(rangeDays)) {
+    throw new AppError("INVALID_REQUEST", `range: use ${ANALYTICS_RANGES.join(", ")} (days).`, 400, "range");
+  }
+  const a = await getAnalytics(ctx, rangeDays as AnalyticsRange);
   return {
     rangeDays: a.range,
     totals: a.totals,
