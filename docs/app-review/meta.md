@@ -74,6 +74,14 @@ Page's follower count, so the person can see how their posts performed. Nothing 
 
 **Value to the person:** See which posts worked, next to their scheduling calendar.
 
+### pages_read_user_content
+
+**How it's used:** On the Analytics page, Prasaar reads the number of comments people left on posts it published for
+the Page (`/{post-id}?fields=comments.summary(total_count)`). It shows only the count: Prasaar doesn't show, store or
+delete the comments themselves. Meta also lists this permission as a dependency of `pages_manage_engagement`.
+
+**Value to the person:** See how much conversation each post started, next to its reactions and shares.
+
 ### pages_manage_engagement
 
 **How it's used:** Prasaar's composer has an optional **"First comment"** field. When filled in, Prasaar adds that
@@ -102,7 +110,7 @@ those Pages. Prasaar doesn't create, change or read anything else in the portfol
 5. Open the post in Prasaar, click the live-post link, show the post on Facebook **and the first comment under it**
    (**pages_manage_posts**, **pages_manage_engagement**).
 6. Back in Prasaar, **Analytics → Refresh stats**; show the Page's followers and the post's reactions/comments
-   (**pages_read_engagement**).
+   (**pages_read_engagement**, **pages_read_user_content**).
 7. **Channels → ⋯ → Remove** the Page, to show the person can disconnect.
 
 ---
