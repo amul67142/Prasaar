@@ -3,7 +3,7 @@ import { Logo } from "@/components/brand";
 
 const POINTS = [
   { title: "Up and running in minutes", body: "Connect your accounts once, then plan and schedule posts for every platform from one place." },
-  { title: "Every channel, one calendar", body: "Facebook Pages, Instagram, LinkedIn, YouTube, Telegram, Bluesky and Mastodon, with more on the way." },
+  { title: "Every channel, one calendar", body: "LinkedIn, YouTube, Telegram, Bluesky and Mastodon today. Facebook and Instagram are coming soon." },
   { title: "Built for teams and agencies", body: "A workspace per brand or client, roles for your team, and times in IST by default." },
 ];
 
@@ -30,7 +30,8 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
       </main>
       <footer className="px-6 pb-6 text-sm text-muted-foreground sm:px-12 lg:px-20">
         <Link href="/privacy" className="underline-offset-4 hover:underline">Privacy</Link> ·{" "}
-        <Link href="/terms" className="underline-offset-4 hover:underline">Terms</Link>      </footer>
+        <Link href="/terms" className="underline-offset-4 hover:underline">Terms</Link> · Powered by Artors
+      </footer>
     </div>
   );
 }

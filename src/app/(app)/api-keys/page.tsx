@@ -1,62 +1,64 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Plus } from "lucide-react";
-import { PageHeader } from "@/components/page-header";
+import Link from "next/link";
+import { BookOpen } from "lucide-react";
+import { PageHeader, PageSkeleton } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
-import { CodeExamples } from "./code-examples";
+import { CodeTabs } from "@/components/code-tabs";
+import { listApiKeys } from "@/lib/api/keys";
+import { apiExamples } from "@/lib/api/snippets";
+import { db } from "@/lib/db/mongo";
+import { Member, Workspace } from "@/lib/db/models";
+import { apiUrl } from "@/lib/env";
+import { requireCtx } from "@/lib/session";
+import { ApiKeys } from "./keys-client";
 
 export const metadata: Metadata = { title: "API" };
 
-// Phase 2 preview: the page shows what's coming; no keys can be created yet.
+async function Content() {
+  const ctx = await requireCtx();
+  await db();
+  const [keys, ws, memberships] = await Promise.all([
+    listApiKeys(ctx.userId),
+    Workspace.findById(ctx.workspaceId).select("name").lean(),
+    Member.countDocuments({ userId: ctx.userId }),
+  ]);
+  const api = apiUrl();
+  return (
+    <div className="space-y-6">
+      <ApiKeys keys={keys} workspaceName={ws?.name ?? "this workspace"} multiWorkspace={memberships > 1} />
+
+      <section className="rounded-2xl border bg-background p-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <h2 className="text-lg font-semibold">Schedule a post with one request</h2>
+            <p className="mt-1 text-[15px] text-muted-foreground">
+              Base URL <code className="rounded bg-muted px-1 py-0.5 text-sm">{api}/v1</code>. Name platforms, or pass channel ids from{" "}
+              <code className="rounded bg-muted px-1 py-0.5 text-sm">GET /channels</code>. Leave out the time to save a draft.
+            </p>
+          </div>
+          <Button variant="outline" render={<Link href="/docs" target="_blank" />}>
+            <BookOpen /> API docs
+          </Button>
+        </div>
+        <div className="mt-5">
+          <CodeTabs examples={apiExamples(api)} />
+        </div>
+        <p className="mt-4 text-sm text-muted-foreground">
+          API and MCP access are free and included, with the same plan limits as the dashboard. Up to 300 requests a minute per key.
+        </p>
+      </section>
+    </div>
+  );
+}
+
 export default function ApiKeysPage() {
   return (
     <>
-      <PageHeader title="API" description="Create keys to post from your own scripts and tools." />
-      <div className="space-y-6">
-        <section className="rounded-2xl border bg-background p-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <h2 className="text-lg font-semibold">API keys</h2>
-              <p className="mt-1 text-[15px] text-muted-foreground">Each key works for this workspace. You&apos;ll see a key once, when you create it.</p>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand">Coming soon</span>
-              <Button disabled>
-                <Plus /> Create key
-              </Button>
-            </div>
-          </div>
-          <div className="mt-6 overflow-x-auto">
-            <table className="w-full min-w-[560px] text-left text-[15px]">
-              <thead>
-                <tr className="border-b text-sm text-muted-foreground">
-                  <th className="pb-3 font-medium">Name</th>
-                  <th className="pb-3 font-medium">Prefix</th>
-                  <th className="pb-3 font-medium">Created</th>
-                  <th className="pb-3 font-medium">Last used</th>
-                  <th className="pb-3 text-right font-medium">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td colSpan={5} className="py-8 text-center text-muted-foreground">
-                    No keys yet
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section className="rounded-2xl border bg-background p-6">
-          <h2 className="text-lg font-semibold">Code examples</h2>
-          <p className="mt-1 mb-5 text-[15px] text-muted-foreground">
-            Schedule a post with one request. Replace <code className="rounded bg-muted px-1 py-0.5 text-sm">pk_live_YOUR_KEY</code> with your key and{" "}
-            <code className="rounded bg-muted px-1 py-0.5 text-sm">ch_123</code> with a channel ID.
-          </p>
-          <CodeExamples />
-          <p className="mt-4 text-sm text-muted-foreground">The API launches in our next release. The endpoint and fields shown here may still change.</p>
-        </section>
-      </div>
+      <PageHeader title="API" description="Post from your own scripts, n8n, Make or Zapier, and connect AI assistants." />
+      <Suspense fallback={<PageSkeleton />}>
+        <Content />
+      </Suspense>
     </>
   );
 }

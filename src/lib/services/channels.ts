@@ -76,7 +76,8 @@ export async function upsertChannels(ctx: Ctx, candidates: ConnectCandidate[]): 
   const key = (p: string, e: string) => `${p}:${e}`;
   const have = new Set(existing.map((c) => key(c.platform, c.externalId)));
   const adding = candidates.filter((c) => !have.has(key(c.platform, c.externalId))).length;
-  if (existing.length + adding > limits.maxChannels) {
+  // Only new accounts count: a workspace already over the limit can still reconnect what it has.
+  if (adding > 0 && existing.length + adding > limits.maxChannels) {
     throw new AppError("CHANNEL_LIMIT", `Your ${limits.name} plan allows ${limits.maxChannels} connected accounts.`, 402);
   }
 

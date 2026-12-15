@@ -2,7 +2,7 @@
 
 App: **prasaar** (App ID 1641881587565876), business portfolio **biglead.site** (verified).
 Operator: **Artors**, 4th Floor, Sapphire Mall, Gurugram, Haryana, India · ai@artors.in
-Live site: https://prasaar.artors.in
+Live site: https://prasaar.site
 
 Paste the text under each permission into **App Review → Permissions and Features → Request advanced access**.
 Meta asks three things per permission: how the app uses it, how it adds value for the person, and a screen recording.
@@ -12,12 +12,15 @@ Meta asks three things per permission: how the app uses it, how it adds value fo
 ## 1. Before you submit
 
 - [ ] **Settings → Basic**: app icon = `brand/prasaar-icon-square-1024.png`, category = Utility and productivity,
-      privacy `https://prasaar.artors.in/privacy`, terms `https://prasaar.artors.in/terms`,
-      data deletion callback `https://prasaar.artors.in/api/meta/data-deletion` (all already set).
-- [ ] **A reviewer login for Prasaar.** Sign up at https://prasaar.artors.in/signup with a new email
+      privacy `https://prasaar.site/privacy`, terms `https://prasaar.site/terms`,
+      data deletion callback `https://prasaar.site/api/meta/data-deletion` (all already set).
+- [ ] **A reviewer login for Prasaar.** Sign up at https://prasaar.site/signup with a new email
       (for example `meta-review@artors.in`), verify it, and connect nothing. Meta's reviewer connects their own
       test Page and Instagram account. Put the email and password in **"Testing instructions"** in the submission form
       only, never in this file.
+- [ ] **Open Facebook and Instagram for the review.** They show as "Coming soon" to everyone else. In Vercel set
+      `META_TESTERS` to your own login email and the reviewer's, separated by a comma, and redeploy. After approval set
+      `META_LIVE=true`.
 - [ ] **Data Use Checkup / data handling questions**: answers are in section 4.
 - [ ] Record each video in **English UI**, at full screen, starting **logged out** of Prasaar, and showing Meta's own
       permission screen. Videos can be one long take covering several permissions; Meta accepts the same file
@@ -41,7 +44,7 @@ email them anything except account messages (verification, password reset, post 
 
 **Value to the person:** Sign up and log in with one click, without another password.
 
-**Recording:** log out of Prasaar, go to https://prasaar.artors.in/signup, click **Continue with Facebook**, approve
+**Recording:** log out of Prasaar, go to https://prasaar.site/signup, click **Continue with Facebook**, approve
 Meta's screen, and show that you land in Prasaar logged in with that email (Settings shows it).
 
 ### pages_show_list
@@ -90,7 +93,7 @@ those Pages. Prasaar doesn't create, change or read anything else in the portfol
 
 ### Screen recording — Facebook (one video, about 3 minutes)
 
-1. Open https://prasaar.artors.in, click **Login**, log in with the reviewer account.
+1. Open https://prasaar.site, click **Login**, log in with the reviewer account.
 2. **Channels → Connect Channel → Facebook Page.** Show Meta's login dialog and the **permission screen** listing the
    Pages permissions. Choose a test Page and continue.
 3. Back in Prasaar, show the list of Pages (**pages_show_list**), tick the test Page, click **Add**.
@@ -141,7 +144,7 @@ to members of the person's Prasaar workspace.
 
 ### Screen recording — Instagram (one video, about 3 minutes)
 
-1. Open https://prasaar.artors.in, log in with the reviewer account.
+1. Open https://prasaar.site, log in with the reviewer account.
 2. **Channels → Connect Channel → Instagram.** Show Instagram's login and the **permission screen** listing all four
    permissions; approve.
 3. Back in Prasaar, show the connected account with its username and picture (**instagram_business_basic**).

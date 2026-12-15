@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { requireCtx } from "@/lib/session";
 import { getUsage } from "@/lib/services/usage";
 
@@ -25,9 +24,7 @@ export async function UsageCard() {
     <div className="space-y-3 rounded-2xl bg-muted/60 p-4">
       <div className="flex items-center justify-between">
         <span className="font-semibold">{usage.plan}</span>
-        <Link href="/settings#plan" className="text-sm font-medium text-brand hover:underline">
-          Upgrade
-        </Link>
+        <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">₹0</span>
       </div>
       <Meter label="Monthly posts" used={usage.posts} limit={usage.postsLimit} />
       <Meter label="Channels" used={usage.channels} limit={usage.channelsLimit} />

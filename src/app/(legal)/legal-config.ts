@@ -7,5 +7,5 @@ export const LEGAL = {
   /** DPDP Act grievance contact. A named person can be set with NEXT_PUBLIC_GRIEVANCE_OFFICER. */
   grievanceOfficer: process.env.NEXT_PUBLIC_GRIEVANCE_OFFICER ?? "Grievance Officer",
   address: process.env.NEXT_PUBLIC_COMPANY_ADDRESS ?? "4th Floor, Sapphire Mall, Gurugram, Haryana, India",
-  updated: "14 December 2026",
+  updated: "15 December 2026",
 };

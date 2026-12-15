@@ -52,7 +52,7 @@ const workspaceSchema = new Schema(
     ownerId: { type: ObjectId, required: true, index: true },
     type: { type: String, enum: ["personal", "agency", "client"], default: "personal" },
     parentAgencyId: { type: ObjectId, index: true },
-    planId: { type: String, default: "beta" },
+    planId: { type: String, default: "free" },
     timezone: { type: String, default: "Asia/Kolkata" },
     /** Last manual "Refresh stats", to keep platform API use in check. */
     analyticsRefreshedAt: Date,
@@ -274,6 +274,40 @@ const postLogSchema = new Schema({
 });
 export type PostLogDoc = InferSchemaType<typeof postLogSchema> & { _id: Types.ObjectId };
 export const PostLog = model<PostLogDoc>("PostLog", postLogSchema);
+
+// ---------- API keys ----------
+/**
+ * A key acts as the user who made it, with that user's role in each workspace.
+ * workspaceId set: one workspace only. Unset: every workspace the user belongs to (agencies).
+ */
+const apiKeySchema = new Schema(
+  {
+    userId: { type: ObjectId, required: true, index: true },
+    workspaceId: ObjectId,
+    name: { type: String, required: true, trim: true },
+    /** First characters of the key, shown so people can tell keys apart. */
+    prefix: { type: String, required: true },
+    keyHash: { type: String, required: true, unique: true },
+    lastUsedAt: Date,
+    revokedAt: Date,
+  },
+  { timestamps: true },
+);
+export type ApiKeyDoc = InferSchemaType<typeof apiKeySchema> & { _id: Types.ObjectId };
+export const ApiKey = model<ApiKeyDoc>("ApiKey", apiKeySchema);
+
+/** Replays the first response when an API or MCP caller retries with the same Idempotency-Key. */
+const idempotencySchema = new Schema({
+  keyId: { type: ObjectId, required: true },
+  idempotencyKey: { type: String, required: true },
+  requestHash: { type: String, required: true },
+  response: Mixed,
+  status: Number,
+  createdAt: { type: Date, default: Date.now, expires: 60 * 60 * 24 },
+});
+idempotencySchema.index({ keyId: 1, idempotencyKey: 1 }, { unique: true });
+export type IdempotencyDoc = InferSchemaType<typeof idempotencySchema> & { _id: Types.ObjectId };
+export const Idempotency = model<IdempotencyDoc>("Idempotency", idempotencySchema);
 
 // ---------- media ----------
 const mediaSchema = new Schema(

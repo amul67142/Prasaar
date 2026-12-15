@@ -1,23 +1,24 @@
 import Link from "next/link";
-import { Bot, CalendarDays, Clock, IndianRupee, PenLine, RotateCw, Users } from "lucide-react";
-import { Logo } from "@/components/brand";
+import { ArrowRight, Bot, Building2, CalendarDays, Check, Clock, IndianRupee, PenLine, RotateCw, ShieldCheck, Users } from "lucide-react";
+import { AGENTS, AgentTile } from "@/components/agent-logos";
+import { CodeTabs } from "@/components/code-tabs";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { AGENT_PROMPTS, mcpExamples } from "@/lib/api/snippets";
+import { apiUrl } from "@/lib/env";
 import { Glyph, PlatformIcon, UPCOMING } from "@/components/platform-icon";
 import { Button } from "@/components/ui/button";
+import { AWAITING_APPROVAL } from "@/lib/platforms/availability";
 import { PLATFORMS, PLATFORM_INFO, type Platform } from "@/lib/platforms/catalog";
-import { cn } from "@/lib/utils";
 
-const NAV = [
-  { href: "#features", label: "Features" },
-  { href: "#platforms", label: "Platforms" },
-  { href: "#pricing", label: "Pricing" },
-  { href: "#faq", label: "FAQ" },
-];
+// Facebook and Instagram open once Meta approves the app (see lib/platforms/availability.ts).
+const LIVE = PLATFORMS.filter((p) => !AWAITING_APPROVAL.includes(p));
+import { cn } from "@/lib/utils";
 
 const FEATURES = [
   {
     icon: PenLine,
     title: "Write once, fit every platform",
-    body: "One composer for all your accounts. Change the text for LinkedIn or Instagram when you want to, and see character limits and media rules checked as you type.",
+    body: "One composer for all your accounts. Change the text for LinkedIn or YouTube when you want to, and see character limits and media rules checked as you type.",
   },
   {
     icon: CalendarDays,
@@ -28,6 +29,11 @@ const FEATURES = [
     icon: Clock,
     title: "Queue with posting times",
     body: "Set weekly times for each account. Add a post to the queue and it takes the next free slot, in IST by default.",
+  },
+  {
+    icon: Bot,
+    title: "Built for AI agents",
+    body: "A REST API and an MCP server, so Claude, Codex, Cursor, n8n or your own scripts can draft, schedule and check posts for you.",
   },
   {
     icon: Users,
@@ -42,20 +48,14 @@ const FEATURES = [
   {
     icon: IndianRupee,
     title: "Made for India",
-    body: "IST scheduling, Hindi coming soon, and pricing in rupees. UPI, cards and GST invoices arrive with billing, coming soon.",
+    body: "IST scheduling by default, servers in Mumbai, and support in Indian hours. Hindi is coming soon.",
   },
-];
-
-const PRO_TIERS = [
-  { range: "Accounts 1–5", monthly: "₹249", yearly: "₹199" },
-  { range: "Accounts 6–20", monthly: "₹129", yearly: "₹99" },
-  { range: "Accounts 21+", monthly: "₹49", yearly: "₹39" },
 ];
 
 const FAQ = [
   {
     q: "Which platforms can I post to?",
-    a: "Facebook Pages, Instagram (Business and Creator), LinkedIn, YouTube, Telegram, Bluesky and Mastodon today. Threads, X, Google Business Profile, TikTok and Pinterest follow.",
+    a: "LinkedIn, YouTube, Telegram, Bluesky and Mastodon today. Facebook Pages and Instagram open as soon as Meta approves Prasaar. Threads, X, Google Business Profile, TikTok and Pinterest follow.",
   },
   {
     q: "Is my data stored in India?",
@@ -63,26 +63,26 @@ const FAQ = [
   },
   {
     q: "How does billing work?",
-    a: "You pay per connected account each month, and the price per account drops as you add more. Prices are in rupees plus 18% GST. Paid plans with UPI, cards and GST invoices are coming soon; until then, Prasaar is free to use.",
+    a: "Prasaar is free for now: up to 3 connected accounts and 20 posts a month, with the API and MCP included. Paid plans for more accounts will be priced in rupees with GST invoices, and we'll tell you well before anything changes.",
   },
   {
     q: "Can I manage accounts for my clients?",
     a: "Yes. Create a workspace for each client, invite your team with the right role, and switch between clients from one login.",
   },
   {
-    q: "Can I cancel any time?",
-    a: "Yes. There's no lock-in. When paid plans launch, your plan stays active until the end of the period you paid for.",
+    q: "Can AI assistants post for me?",
+    a: "Yes. Connect Claude, ChatGPT Codex, Cursor, VS Code or any MCP client with an API key and ask in plain words: \"Schedule this on LinkedIn tomorrow at 9.\" Assistants are told to confirm before publishing straight away, and every post goes through the same checks as the dashboard.",
   },
   {
     q: "Is there an API?",
-    a: "A REST API and an MCP server for AI assistants are coming in our next release, so scripts, n8n, Make and tools like Claude can schedule posts for you.",
+    a: "Yes, both are live. A REST API for scripts, n8n, Make and Zapier, and an MCP server for AI assistants. Create a key under API in the dashboard; the API docs are linked at the top of this page.",
   },
 ];
 
 const PREVIEW: { day: number; items: { time: string; text: string; platforms: Platform[] }[] }[] = [
-  { day: 3, items: [{ time: "9:00", text: "Diwali offer", platforms: ["instagram", "facebook"] }] },
+  { day: 3, items: [{ time: "9:00", text: "Diwali offer", platforms: ["linkedin", "telegram"] }] },
   { day: 5, items: [{ time: "11:30", text: "Site visit open", platforms: ["linkedin"] }] },
-  { day: 9, items: [{ time: "18:00", text: "New flats tour", platforms: ["instagram"] }, { time: "19:00", text: "Channel update", platforms: ["telegram"] }] },
+  { day: 9, items: [{ time: "18:00", text: "New flats tour", platforms: ["youtube"] }, { time: "19:00", text: "Channel update", platforms: ["telegram"] }] },
   { day: 12, items: [{ time: "10:00", text: "Client story", platforms: ["linkedin", "bluesky"] }] },
 ];
 
@@ -150,7 +150,7 @@ function ProductPreview() {
       </div>
       <div className="absolute -bottom-5 left-6 hidden items-center gap-2 rounded-xl border bg-background px-3 py-2 text-xs shadow-lg sm:flex">
         <span className="size-2 rounded-full bg-emerald-500" />
-        Published to Instagram and Facebook · 9:00 AM
+        Published to LinkedIn and Telegram · 9:00 AM
       </div>
     </div>
   );
@@ -159,45 +159,7 @@ function ProductPreview() {
 export default function Home() {
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link href="/" aria-label="Prasaar home">
-            <Logo className="text-[28px]" />
-          </Link>
-          <nav className="hidden items-center gap-7 text-sm text-muted-foreground md:flex">
-            {NAV.map((n) => (
-              <a key={n.href} href={n.href} className="hover:text-foreground">
-                {n.label}
-              </a>
-            ))}
-          </nav>
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" className="hidden sm:inline-flex" render={<Link href="/login" />}>
-              Log in
-            </Button>
-            <Button render={<Link href="/signup" />}>Start free</Button>
-            <details className="relative md:hidden">
-              <summary className="flex size-9 cursor-pointer list-none items-center justify-center rounded-lg hover:bg-muted [&::-webkit-details-marker]:hidden" aria-label="Menu">
-                <span className="flex w-4 flex-col gap-1">
-                  <span className="h-0.5 rounded bg-foreground" />
-                  <span className="h-0.5 rounded bg-foreground" />
-                  <span className="h-0.5 rounded bg-foreground" />
-                </span>
-              </summary>
-              <div className="absolute right-0 mt-2 flex w-48 flex-col rounded-xl border bg-background p-2 text-sm shadow-lg">
-                {NAV.map((n) => (
-                  <a key={n.href} href={n.href} className="rounded-lg px-3 py-2 hover:bg-muted">
-                    {n.label}
-                  </a>
-                ))}
-                <Link href="/login" className="rounded-lg px-3 py-2 hover:bg-muted">
-                  Log in
-                </Link>
-              </div>
-            </details>
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main className="flex-1">
         <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-14 pb-20 sm:px-6 sm:pt-20 lg:grid-cols-[1.05fr_1fr]">
@@ -207,21 +169,21 @@ export default function Home() {
               Made in India
             </p>
             <h1 className="font-display text-4xl font-extrabold tracking-tight text-balance sm:text-5xl lg:text-[56px] lg:leading-[1.05]">
-              Plan a month of posts in an afternoon. Publish everywhere, on time.
+              The social media scheduler built for <span className="text-brand">AI agents</span>.
             </h1>
             <p className="mt-5 max-w-xl text-lg text-pretty text-muted-foreground">
-              Prasaar schedules posts to Facebook, Instagram, LinkedIn, YouTube, Telegram, Bluesky and Mastodon from one calendar, for Indian creators, businesses and the agencies that
-              run them.
+              Schedule to LinkedIn, YouTube, Telegram, Bluesky and Mastodon from one calendar, one API call, or a message to your AI assistant. Made for Indian
+              creators, businesses and the agencies that run them.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button size="lg" className="h-11 px-5 text-[15px]" render={<Link href="/signup" />}>
                 Create a free account
               </Button>
-              <Button size="lg" variant="outline" className="h-11 px-5 text-[15px]" render={<Link href="/login" />}>
-                Log in
+              <Button size="lg" variant="outline" className="h-11 px-5 text-[15px]" render={<Link href="/docs" />}>
+                Read the API docs
               </Button>
             </div>
-            <p className="mt-4 text-sm text-muted-foreground">Free for up to 3 accounts. No card needed.</p>
+            <p className="mt-4 text-sm text-muted-foreground">Free for up to 3 accounts, API and MCP included. No card needed.</p>
           </div>
           <ProductPreview />
         </section>
@@ -230,9 +192,15 @@ export default function Home() {
           <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
             <p className="mb-6 text-center text-sm font-medium text-muted-foreground">Post to the platforms your audience uses</p>
             <ul className="flex flex-wrap justify-center gap-3">
-              {PLATFORMS.map((p) => (
+              {LIVE.map((p) => (
                 <li key={p} className="flex items-center gap-2 rounded-full border bg-background py-1.5 pr-4 pl-1.5 text-sm">
                   <PlatformIcon platform={p} size="md" /> {PLATFORM_INFO[p].label}
+                </li>
+              ))}
+              {AWAITING_APPROVAL.map((p) => (
+                <li key={p} className="flex items-center gap-2 rounded-full border border-dashed py-1.5 pr-4 pl-1.5 text-sm text-muted-foreground">
+                  <PlatformIcon platform={p} size="md" muted /> {PLATFORM_INFO[p].label}
+                  <span className="text-xs">· Coming soon</span>
                 </li>
               ))}
               {UPCOMING.map((u) => (
@@ -266,104 +234,11 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
-          <div className="grid gap-4 lg:grid-cols-2">
-            <div className="rounded-3xl bg-primary p-8 text-primary-foreground sm:p-10">
-              <p className="text-sm font-medium text-brand">For agencies</p>
-              <h2 className="mt-2 font-display text-2xl font-bold tracking-tight sm:text-3xl">Every client in one login</h2>
-              <p className="mt-3 text-primary-foreground/75">
-                Give each brand its own workspace with its own accounts, calendar and team. Editors write, owners approve, clients see only their own work. Pay less per
-                account the more you manage.
-              </p>
-              <Button variant="secondary" className="mt-6" render={<Link href="/signup" />}>
-                Set up your agency
-              </Button>
-            </div>
-            <div className="rounded-3xl border bg-muted/40 p-8 sm:p-10">
-              <p className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                <Bot className="size-4" /> API &amp; AI agents · Coming soon
-              </p>
-              <h2 className="mt-2 font-display text-2xl font-bold tracking-tight sm:text-3xl">Let your tools post for you</h2>
-              <p className="mt-3 text-muted-foreground">
-                A REST API for scripts, n8n and Make, and an MCP server so assistants like Claude and Cursor can draft and schedule posts when you ask them to.
-              </p>
-              <pre className="mt-6 overflow-x-auto rounded-xl bg-background p-4 text-xs leading-relaxed text-muted-foreground">
-                <code>{`POST /v1/posts
-{ "content": "Site visits open this Sunday",
-  "channelIds": ["ch_123"],
-  "scheduledAt": "2026-11-01T04:30:00Z" }`}</code>
-              </pre>
-            </div>
-          </div>
-        </section>
+        <AgentsSection />
 
         <section id="pricing" className="scroll-mt-20 border-t bg-muted/30">
           <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-            <div className="max-w-2xl">
-              <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">Simple pricing, in rupees</h2>
-              <p className="mt-3 text-lg text-muted-foreground">Pay per connected account. The more accounts you add, the less each one costs.</p>
-            </div>
-            <div className="mt-10 grid gap-4 lg:grid-cols-3">
-              <div className="flex flex-col rounded-2xl border bg-background p-6">
-                <h3 className="font-semibold">Free</h3>
-                <p className="mt-3 font-display text-4xl font-bold">₹0</p>
-                <ul className="mt-5 space-y-2 text-sm text-muted-foreground">
-                  <li>Up to 3 accounts</li>
-                  <li>20 posts a month</li>
-                  <li>Schedule up to 30 days ahead</li>
-                  <li>All live platforms</li>
-                </ul>
-                <Button variant="outline" className="mt-6 w-full" render={<Link href="/signup" />}>
-                  Start free
-                </Button>
-              </div>
-              <div className="flex flex-col rounded-2xl border-2 border-brand bg-background p-6">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-semibold">Pro</h3>
-                  <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-medium text-brand">Per account, per month</span>
-                </div>
-                <table className="mt-4 w-full text-sm">
-                  <thead>
-                    <tr className="text-left text-xs text-muted-foreground">
-                      <th className="pb-2 font-normal">Accounts</th>
-                      <th className="pb-2 font-normal">Monthly</th>
-                      <th className="pb-2 font-normal">Yearly</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {PRO_TIERS.map((t) => (
-                      <tr key={t.range} className="border-t">
-                        <td className="py-2">{t.range.replace("Accounts ", "")}</td>
-                        <td className="py-2 font-semibold">{t.monthly}</td>
-                        <td className="py-2 text-muted-foreground">{t.yearly}/mo</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                <p className="mt-3 text-xs text-muted-foreground">Tiers add up: 10 accounts = 5 × ₹249 + 5 × ₹129 = ₹1,890 a month.</p>
-                <ul className="mt-4 mb-6 space-y-2 text-sm text-muted-foreground">
-                  <li>Unlimited posts</li>
-                  <li>Video up to 250 MB</li>
-                </ul>
-                <Button className="mt-auto w-full" render={<Link href="/signup" />}>
-                  Start free, upgrade later
-                </Button>
-              </div>
-              <div className="flex flex-col rounded-2xl border bg-background p-6">
-                <h3 className="font-semibold">Agency</h3>
-                <p className="mt-3 font-display text-4xl font-bold">Custom</p>
-                <ul className="mt-5 mb-6 space-y-2 text-sm text-muted-foreground">
-                  <li>Unlimited workspaces and accounts</li>
-                  <li>Client approvals and portal (coming soon)</li>
-                  <li>Your branding on client links (coming soon)</li>
-                  <li>Priority support in Indian hours</li>
-                </ul>
-                <Button variant="outline" className="mt-auto w-full" render={<a href="#faq" />}>
-                  Talk to us
-                </Button>
-              </div>
-            </div>
-            <p className="mt-6 text-sm text-muted-foreground">Prices are introductory and exclude 18% GST. Paid plans and GST invoices are coming soon.</p>
+            <PricingFree />
           </div>
         </section>
 
@@ -395,20 +270,154 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="border-t">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div className="flex items-center gap-3">
-            <Logo className="text-[22px]" />
-            <span>© 2026 Prasaar</span>
-          </div>
-          <nav className="flex flex-wrap gap-x-5 gap-y-2">
-            <Link href="/privacy" className="hover:text-foreground">Privacy</Link>
-            <Link href="/terms" className="hover:text-foreground">Terms</Link>
-            <Link href="/data-deletion" className="hover:text-foreground">Data deletion</Link>
-            <Link href="/login" className="hover:text-foreground">Log in</Link>
-          </nav>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
+  );
+}
+
+const FREE_INCLUDES = [
+  "3 connected accounts",
+  "20 posts a month",
+  "Schedule up to 30 days ahead",
+  "REST API and MCP server for AI agents",
+  "Workspaces and team roles",
+  "Analytics, failure alerts, retries",
+];
+
+function PricingFree() {
+  return (
+    <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
+      <div className="max-w-xl">
+        <p className="text-sm font-medium text-brand">Pricing</p>
+        <h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">Start free. No card needed.</h2>
+        <p className="mt-3 text-lg text-muted-foreground">
+          Connect up to 3 accounts and post from the calendar, the API or your AI assistant. Plans for more accounts and agencies are coming, priced in rupees with GST invoices.
+        </p>
+      </div>
+      <div className="rounded-3xl border-2 border-brand bg-background p-6 sm:p-8">
+        <div className="flex items-baseline justify-between gap-4">
+          <h3 className="text-lg font-semibold">Free</h3>
+          <p className="font-display text-4xl font-bold">₹0</p>
+        </div>
+        <ul className="mt-5 grid gap-2.5 sm:grid-cols-2">
+          {FREE_INCLUDES.map((item) => (
+            <li key={item} className="flex items-start gap-2 text-sm">
+              <Check className="mt-0.5 size-4 shrink-0 text-brand" />
+              {item}
+            </li>
+          ))}
+        </ul>
+        <Button className="mt-6 w-full" size="lg" render={<Link href="/signup" />}>
+          Create a free account
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function AgentsSection() {
+  const setup = mcpExamples(apiUrl());
+  return (
+    <section id="agents" className="scroll-mt-20 border-t bg-muted/30">
+      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="text-sm font-medium text-brand">For developers and AI agents</p>
+          <h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">Let your tools post for you</h2>
+          <p className="mt-3 text-lg text-muted-foreground">One API key works for scripts, automations and AI assistants. Same checks, queue and retries as the dashboard.</p>
+        </div>
+
+        <div className="mt-12 grid gap-5 lg:grid-cols-2">
+          <div className="flex min-w-0 flex-col rounded-3xl border bg-background p-7 sm:p-9">
+            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-emerald-500/10 px-3 py-1 text-sm font-medium text-emerald-700 dark:text-emerald-400">
+              <span className="size-2 rounded-full bg-emerald-500" /> REST API
+            </span>
+            <h3 className="mt-4 text-2xl font-semibold tracking-tight">One POST request to publish everywhere.</h3>
+            <p className="mt-2 text-muted-foreground">Cron jobs, CI, n8n, Make, Zapier or your own app. Name the platforms, attach media by URL, pick a time.</p>
+            <ul className="mt-6 grid grid-cols-4 gap-4 sm:grid-cols-7">
+              {PLATFORMS.map((p) => {
+                const soon = AWAITING_APPROVAL.includes(p);
+                return (
+                  <li key={p} className="flex flex-col items-center gap-1.5 text-center text-xs text-muted-foreground" title={soon ? "Coming soon" : undefined}>
+                    <PlatformIcon platform={p} size="lg" muted={soon} className={soon ? "opacity-50" : undefined} />
+                    {PLATFORM_INFO[p].label.replace(" Page", "")}
+                    {soon ? <span className="-mt-1 text-[10px]">Soon</span> : null}
+                  </li>
+                );
+              })}
+            </ul>
+            <pre className="mt-6 overflow-x-auto rounded-xl bg-zinc-950 p-4 text-xs leading-relaxed text-zinc-100">
+              <code>{`POST ${apiUrl()}/v1/posts
+{
+  "content": "Site visits open this Sunday!",
+  "platforms": ["linkedin", "youtube"],
+  "mediaUrls": ["https://example.com/flat-tour.mp4"],
+  "scheduledAt": "2026-12-20T10:00:00+05:30"
+}`}</code>
+            </pre>
+            <Button className="mt-6 w-full" size="lg" render={<Link href="/docs" />}>
+              Read the API docs <ArrowRight />
+            </Button>
+          </div>
+
+          <div className="flex min-w-0 flex-col rounded-3xl border bg-background p-7 sm:p-9">
+            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-violet-500/10 px-3 py-1 text-sm font-medium text-violet-700 dark:text-violet-300">
+              <Bot className="size-4" /> For AI agents
+            </span>
+            <h3 className="mt-4 text-2xl font-semibold tracking-tight">Your assistant calls Prasaar&apos;s MCP server.</h3>
+            <p className="mt-2 text-muted-foreground">14 tools to draft, schedule, check, retry and report, across every client workspace. No glue code.</p>
+            <ul className="mt-6 grid grid-cols-4 gap-x-3 gap-y-4 sm:grid-cols-6">
+              {AGENTS.map((a) => (
+                <li key={a.name}>
+                  <AgentTile {...a} />
+                </li>
+              ))}
+            </ul>
+            <p className="mt-6 text-center text-muted-foreground">
+              &ldquo;Schedule a LinkedIn post for tomorrow at 9 am.&rdquo;
+              <span className="block text-sm">No coding needed. Just plain words.</span>
+            </p>
+            <Button className="mt-auto w-full bg-violet-600 text-white hover:bg-violet-700" size="lg" render={<Link href="/docs#mcp" />}>
+              See how it works <ArrowRight />
+            </Button>
+          </div>
+        </div>
+
+        <div className="mt-5 grid gap-5 lg:grid-cols-[1.1fr_1fr]">
+          <div className="min-w-0 rounded-3xl border bg-background p-7 sm:p-9">
+            <h3 className="text-xl font-semibold tracking-tight">Just tell your AI what to post</h3>
+            <ul className="mt-5 space-y-4">
+              {AGENT_PROMPTS.map((p) => (
+                <li key={p.you} className="space-y-2 text-[15px]">
+                  <p className="ml-auto w-fit max-w-[90%] rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-primary-foreground">{p.you}</p>
+                  <p className="w-fit max-w-[90%] rounded-2xl rounded-bl-md bg-muted px-4 py-2.5">{p.ai}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="flex min-w-0 flex-col rounded-3xl border bg-background p-7 sm:p-9">
+            <h3 className="text-xl font-semibold tracking-tight">Set up in 2 minutes</h3>
+            <p className="mt-1 mb-5 text-muted-foreground">Create a key under API in Prasaar, then add the server to your assistant.</p>
+            <CodeTabs examples={{ "Claude Code": setup["Claude Code"], Cursor: setup.Cursor, "Codex CLI": setup["Codex CLI"] }} label="Assistant" />
+            <p className="mt-4 flex items-start gap-2 text-sm text-muted-foreground">
+              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+              Assistants confirm before publishing straight away or deleting. Keys can be limited to one workspace and revoked any time.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-5 flex flex-col items-start justify-between gap-6 rounded-3xl bg-primary p-7 text-primary-foreground sm:flex-row sm:items-center sm:p-9">
+          <div className="max-w-2xl">
+            <p className="flex items-center gap-2 text-sm font-medium text-brand">
+              <Building2 className="size-4" /> For agencies
+            </p>
+            <h3 className="mt-2 text-2xl font-semibold tracking-tight">Every client in its own workspace, one login, one API key</h3>
+            <p className="mt-2 text-primary-foreground/75">Separate accounts, calendars and teams per client. Your scripts and AI agents pick the client on every request, so nothing posts to the wrong brand.</p>
+          </div>
+          <Button variant="secondary" size="lg" render={<Link href="/agencies" />}>
+            Prasaar for agencies <ArrowRight />
+          </Button>
+        </div>
+      </div>
+    </section>
   );
 }

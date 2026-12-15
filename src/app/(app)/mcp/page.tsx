@@ -1,63 +1,69 @@
 import type { Metadata } from "next";
-import { Bot, ChevronRight, Code2, MessageSquare, MousePointerClick, Plug, SquareTerminal, Wind } from "lucide-react";
+import Link from "next/link";
+import { KeyRound, ShieldCheck } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
+import { Button } from "@/components/ui/button";
+import { CodeTabs, CopyButton } from "@/components/code-tabs";
+import { TOOLS } from "@/lib/api/mcp";
+import { AGENT_PROMPTS, mcpExamples, mcpUrl } from "@/lib/api/snippets";
+import { apiUrl } from "@/lib/env";
 
 export const metadata: Metadata = { title: "MCP" };
 
-const CLIENTS = [
-  { name: "Claude", detail: "Web and desktop", icon: MessageSquare },
-  { name: "Claude Code", detail: "Terminal", icon: SquareTerminal },
-  { name: "ChatGPT / Codex", detail: "Web, desktop and terminal", icon: Bot },
-  { name: "Cursor", detail: "Editor", icon: MousePointerClick },
-  { name: "VS Code", detail: "Editor", icon: Code2 },
-  { name: "Windsurf", detail: "Editor", icon: Wind },
-  { name: "Other MCP client", detail: "Any app that speaks MCP", icon: Plug },
-];
-
-const PROMPTS = [
-  { text: "Schedule this on LinkedIn tomorrow at 9 am", detail: "Create and schedule posts" },
-  { text: "What's going out this week?", detail: "Check your calendar" },
-  { text: "Move Friday's Instagram post to Saturday evening", detail: "Reschedule posts" },
-  { text: "Which posts failed and why?", detail: "Find and fix problems" },
-];
-
-// Phase 2 preview: the MCP server isn't live yet.
 export default function McpPage() {
+  const api = apiUrl();
+  const url = mcpUrl(api);
   return (
     <>
-      <PageHeader title="Connect your AI assistant" description="Let Claude, Cursor and other assistants schedule posts for you." />
+      <PageHeader title="Connect your AI assistant" description="Let Claude, ChatGPT Codex, Cursor and other assistants plan and schedule posts for you, in plain words." />
       <div className="space-y-6">
-        <section>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {CLIENTS.map(({ name, detail, icon: Icon }) => (
-              <div key={name} className="flex items-center gap-4 rounded-2xl border bg-background p-4">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted">
-                  <Icon className="size-5" strokeWidth={1.75} />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-semibold">{name}</span>
-                  <span className="block text-sm text-muted-foreground">{detail}</span>
-                </span>
-                <span className="shrink-0 rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand">Coming soon</span>
-                <ChevronRight className="size-4 shrink-0 text-muted-foreground/50" aria-hidden="true" />
-              </div>
-            ))}
+        <section className="rounded-2xl border bg-background p-6">
+          <h2 className="text-lg font-semibold">1. Create an API key</h2>
+          <p className="mt-1 text-[15px] text-muted-foreground">The assistant uses it to act as you. Agencies: choose &ldquo;All my workspaces&rdquo; to work across clients.</p>
+          <Button className="mt-4" render={<Link href="/api-keys" />}>
+            <KeyRound /> Create a key
+          </Button>
+        </section>
+
+        <section className="rounded-2xl border bg-background p-6">
+          <h2 className="text-lg font-semibold">2. Add Prasaar to your assistant</h2>
+          <div className="mt-2 mb-5 flex flex-wrap items-center gap-2 text-[15px] text-muted-foreground">
+            Server URL
+            <code className="rounded bg-muted px-1.5 py-0.5 text-sm text-foreground">{url}</code>
+            <CopyButton text={url} />
           </div>
+          <CodeTabs examples={mcpExamples(api)} label="Assistant" />
+          <p className="mt-3 text-sm text-muted-foreground">Replace pk_live_YOUR_KEY with your key. Restart the assistant if it doesn&apos;t pick up the change.</p>
         </section>
 
         <section className="rounded-2xl border bg-background p-6">
-          <h2 className="text-lg font-semibold">Connections</h2>
-          <p className="mt-3 text-[15px] text-muted-foreground">No connections yet.</p>
+          <h2 className="text-lg font-semibold">3. Ask in plain words</h2>
+          <ul className="mt-4 grid gap-3 md:grid-cols-2">
+            {AGENT_PROMPTS.map((p) => (
+              <li key={p.you} className="rounded-xl border p-4 text-[15px]">
+                <p>
+                  <span className="font-medium">You: </span>&ldquo;{p.you}&rdquo;
+                </p>
+                <p className="mt-2 text-muted-foreground">
+                  <span className="font-medium text-foreground">Assistant: </span>
+                  {p.ai}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 flex items-start gap-2 text-sm text-muted-foreground">
+            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+            Assistants are told to confirm before publishing immediately or deleting. Everything they do goes through the same checks, queue and logs as the dashboard.
+          </p>
         </section>
 
         <section className="rounded-2xl border bg-background p-6">
-          <h2 className="text-lg font-semibold">What you can do</h2>
-          <p className="mt-1 mb-5 text-[15px] text-muted-foreground">Ask in plain words. Your assistant checks with you before anything is published.</p>
-          <ul className="space-y-3">
-            {PROMPTS.map((p) => (
-              <li key={p.text} className="rounded-xl border p-4">
-                <p className="text-[15px] font-medium italic">&ldquo;{p.text}&rdquo;</p>
-                <p className="mt-1 text-sm text-muted-foreground">{p.detail}</p>
+          <h2 className="text-lg font-semibold">{TOOLS.length} tools</h2>
+          <ul className="mt-4 grid gap-x-8 gap-y-3 md:grid-cols-2">
+            {TOOLS.map((t) => (
+              <li key={t.name} className="text-sm">
+                <code className="font-mono font-medium">{t.name}</code>
+                <span className="block text-muted-foreground">{t.description}</span>
               </li>
             ))}
           </ul>

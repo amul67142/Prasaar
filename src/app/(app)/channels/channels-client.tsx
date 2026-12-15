@@ -52,7 +52,7 @@ function useConnect() {
   return { start, dialogs };
 }
 
-export function ConnectButton() {
+export function ConnectButton({ closed = [] }: { closed?: Platform[] }) {
   const [open, setOpen] = useState(false);
   const { start, dialogs } = useConnect();
   return (
@@ -67,23 +67,27 @@ export function ConnectButton() {
             <DialogDescription>Pick a platform. You&apos;ll log in there and come straight back.</DialogDescription>
           </DialogHeader>
           <div className="grid gap-2 sm:grid-cols-2">
-            {PLATFORMS.map((p) => (
-              <button
-                key={p}
-                type="button"
-                onClick={() => {
-                  setOpen(false);
-                  start(p);
-                }}
-                className="flex items-start gap-3 rounded-xl border p-3 text-left transition hover:border-foreground/25 hover:bg-muted/50"
-              >
-                <PlatformIcon platform={p} size="md" />
-                <span className="min-w-0">
-                  <span className="block text-sm font-medium">{PLATFORM_INFO[p].label}</span>
-                  <span className="block text-xs text-muted-foreground">{PLATFORM_INFO[p].connectHint}</span>
-                </span>
-              </button>
-            ))}
+            {[...PLATFORMS.filter((p) => !closed.includes(p)), ...closed].map((p) => {
+              const soon = closed.includes(p);
+              return (
+                <button
+                  key={p}
+                  type="button"
+                  disabled={soon}
+                  onClick={() => {
+                    setOpen(false);
+                    start(p);
+                  }}
+                  className="flex items-start gap-3 rounded-xl border p-3 text-left transition enabled:hover:border-foreground/25 enabled:hover:bg-muted/50 disabled:border-dashed disabled:opacity-60"
+                >
+                  <PlatformIcon platform={p} size="md" muted={soon} />
+                  <span className="min-w-0">
+                    <span className="block text-sm font-medium">{PLATFORM_INFO[p].label}</span>
+                    <span className="block text-xs text-muted-foreground">{soon ? "Coming soon, waiting for Meta approval" : PLATFORM_INFO[p].connectHint}</span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
           <p className="text-xs text-muted-foreground">Coming soon: {UPCOMING.map((u) => u.label).join(", ")}, Google Business Profile.</p>
         </DialogContent>
@@ -93,12 +97,22 @@ export function ConnectButton() {
   );
 }
 
-export function PlatformStrip({ counts, manage }: { counts: Record<string, number>; manage: boolean }) {
+export function PlatformStrip({ counts, manage, closed = [] }: { counts: Record<string, number>; manage: boolean; closed?: Platform[] }) {
   const { start, dialogs } = useConnect();
   return (
     <div className="flex flex-wrap gap-4 rounded-2xl bg-muted/60 p-5">
       {PLATFORMS.map((p) => {
         const n = counts[p] ?? 0;
+        if (closed.includes(p) && n === 0) {
+          return (
+            <Tooltip key={p}>
+              <TooltipTrigger render={<span className="rounded-xl opacity-50" />}>
+                <PlatformIcon platform={p} size="lg" muted />
+              </TooltipTrigger>
+              <TooltipContent>{PLATFORM_INFO[p].label}: coming soon, waiting for Meta approval</TooltipContent>
+            </Tooltip>
+          );
+        }
         return (
           <Tooltip key={p}>
             <TooltipTrigger

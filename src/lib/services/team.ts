@@ -30,7 +30,7 @@ export async function createWorkspace(userId: Types.ObjectId, name: string) {
   await db();
   const clean = name.trim().slice(0, 80);
   if (!clean) throw new AppError("NAME_REQUIRED", "Give the workspace a name.", 400, "name");
-  const w = await Workspace.create({ name: clean, ownerId: userId, type: "personal", planId: process.env.DEFAULT_PLAN ?? "beta" });
+  const w = await Workspace.create({ name: clean, ownerId: userId, type: "personal", planId: process.env.DEFAULT_PLAN ?? "free" });
   await Member.create({ workspaceId: w._id, userId, role: "owner" });
   return w._id.toString();
 }

@@ -29,6 +29,19 @@ export function appUrl(): string {
   return url.replace(/\/$/, "");
 }
 
+/**
+ * Where the REST API and MCP server live: https://api.<site> in production (API_URL overrides),
+ * {APP_URL}/api locally and on preview deployments. REST is {apiUrl}/v1, MCP is {apiUrl}/mcp;
+ * next.config.ts maps the api. host onto /api/v1 and /api/mcp.
+ */
+export function apiUrl(): string {
+  const set = optionalEnv("API_URL");
+  if (set) return set.replace(/\/$/, "");
+  const app = new URL(appUrl());
+  const local = app.hostname === "localhost" || app.hostname.endsWith(".vercel.app") || /^[\d.]+$/.test(app.hostname);
+  return local ? `${appUrl()}/api` : `${app.protocol}//api.${app.hostname}`;
+}
+
 export const config = {
   get mongoUri() {
     return requireEnv("MONGODB_URI");
@@ -44,6 +57,6 @@ export const config = {
   },
   /** Plan given to new workspaces until billing ships in phase 2. */
   get defaultPlan() {
-    return process.env.DEFAULT_PLAN ?? "beta";
+    return process.env.DEFAULT_PLAN ?? "free";
   },
 };

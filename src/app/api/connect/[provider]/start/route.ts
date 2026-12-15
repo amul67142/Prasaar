@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { ctxOrThrow } from "@/lib/session";
+import { closedPlatforms, COMING_SOON_MESSAGE } from "@/lib/platforms/availability";
+import { ctxOrThrow, currentUser } from "@/lib/session";
 import { createOAuthState } from "@/lib/services/channels";
 import { instagramAuthorizeUrl } from "@/lib/platforms/connect/instagram";
 import { metaAuthorizeUrl } from "@/lib/platforms/connect/meta";
@@ -13,6 +14,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
   if (!isOAuthProvider(provider)) return redirectWithError("Unknown platform.");
   try {
     const ctx = await ctxOrThrow();
+    if (provider === "meta" || provider === "instagram") {
+      const closed = closedPlatforms((await currentUser())?.email);
+      if (closed.includes(provider === "meta" ? "facebook" : "instagram")) return redirectWithError(COMING_SOON_MESSAGE);
+    }
     let url: string;
     if (provider === "mastodon") {
       url = await startMastodonConnect(ctx, req.nextUrl.searchParams.get("instance") ?? "");
