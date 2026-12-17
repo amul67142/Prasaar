@@ -74,8 +74,11 @@ export default function DocsPage() {
             <p className="text-sm font-medium !text-brand">Developers and AI agents</p>
             <h1 className="font-display text-4xl font-extrabold tracking-tight">Prasaar API and MCP</h1>
             <p className="text-lg">
-              Schedule and publish to LinkedIn, YouTube, Telegram, Bluesky and Mastodon from your code or your AI assistant, with Facebook and Instagram coming soon.
+              Schedule and publish to LinkedIn, Telegram, Bluesky and Mastodon from your code or your AI assistant, with Facebook and Instagram coming soon.
               Posts go through the same checks, queue and retries as the dashboard. Free to start: 3 accounts and 20 posts a month.
+            </p>
+            <p>
+              YouTube isn&apos;t available through the API or MCP. Neither can read your channel&apos;s data or upload to it; a person schedules YouTube videos in the dashboard.
             </p>
             <div className="flex flex-wrap gap-2 pt-1 text-sm">
               <span className="rounded-full border px-3 py-1">
@@ -160,18 +163,17 @@ curl ${api}/channels \\
             </table>
           </div>
           <p>
-            Each platform&apos;s rules (text length, media types and counts, formats such as reels and shorts) are checked before saving; <Code>GET /platforms</Code> lists them.
-            YouTube (and Instagram, when it opens) needs a video or image. Send an <Code>Idempotency-Key</Code> header with any unique string so a retried request never creates a second post; the
+            Each platform&apos;s rules (text length, media types and counts, formats such as reels) are checked before saving; <Code>GET /platforms</Code> lists them.
+            Instagram, when it opens, needs a video or image. Send an <Code>Idempotency-Key</Code> header with any unique string so a retried request never creates a second post; the
             same key with a different body is refused.
           </p>
           <Pre>{`{
   "content": "New 3 BHK flats in Sector 65, site visits this Sunday.",
-  "platforms": ["youtube", "linkedin", "telegram"],
+  "platforms": ["linkedin", "telegram"],
   "mediaUrls": ["https://example.com/tour.mp4"],
   "scheduledAt": "2026-12-20T10:00:00+05:30",
   "firstComment": "Book a visit: example.com/visit",
   "platformSettings": {
-    "youtube": { "title": "Sector 65 site tour", "format": "reel", "privacy": "public" },
     "linkedin": { "content": "Our new Sector 65 project is open for site visits." }
   }
 }`}</Pre>
@@ -264,7 +266,7 @@ curl -X POST ${api}/media/<id>/complete -H "Authorization: Bearer pk_live_YOUR_K
             tools like Postman.
           </p>
           <p>
-            Agents can&apos;t sign up, connect social accounts or create keys; a person does that once in the dashboard. Everything after that, the agent can do.
+            Agents can&apos;t sign up, connect social accounts or create keys; a person does that once in the dashboard. After that the agent can do the rest, except on YouTube.
           </p>
         </main>
       </div>

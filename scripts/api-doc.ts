@@ -94,6 +94,8 @@ export async function writeDoc({ entries, live, tools, origin, secrets }: Input)
 
 Schedule and publish social posts from your own code, or from an AI assistant.
 
+**YouTube isn't available here.** The API and MCP server can't read a YouTube channel's data or upload to it. A person schedules YouTube videos in the dashboard.
+
 | | |
 |---|---|
 | REST API | \`${API}/v1\` |
@@ -165,13 +167,7 @@ Options for one platform, by platform name, for example \`{"linkedin": {"content
 ${table(["Option", "Platforms", "Meaning"], [
     ["`content`", "All", "Replaces the post text on this platform."],
     ["`firstComment`", "All", "Replaces the first comment on this platform, where supported."],
-    ["`format`", "Instagram, Facebook, YouTube", "`feed`, `reel` or `story`. On YouTube, `reel` means a Short."],
-    ["`title`", "YouTube", "Video title."],
-    ["`privacy`", "YouTube", "`public`, `unlisted` or `private`."],
-    ["`tags`", "YouTube", "List of tags."],
-    ["`madeForKids`", "YouTube", "true or false."],
-    ["`thumbnailId`", "YouTube", "Media id of a JPEG or PNG under 2 MB."],
-    ["`notifySubscribers`, `embeddable`, `aiContent`, `paidPromotion`", "YouTube", "true or false."],
+    ["`format`", "Instagram, Facebook", "`feed`, `reel` or `story`."],
   ])}
 
 ## Platform limits
@@ -221,7 +217,7 @@ Run on ${date}. ${passed(entries)} of ${entries.length} passed.
 **Not tested here:**
 
 - The live API with a real key.
-- Real posts to LinkedIn, YouTube, Telegram, Bluesky or Mastodon through the API.
+- Real posts to LinkedIn, Telegram, Bluesky or Mastodon through the API.
 - Facebook and Instagram, which wait for Meta's approval.
 - Large video uploads.
 

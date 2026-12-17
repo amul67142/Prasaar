@@ -5,7 +5,7 @@ import { appUrl } from "./env";
 import { sendEmail } from "./email";
 import { enqueuePublish, queueEnabled } from "./queue";
 import { getAdapter } from "./platforms";
-import { PLATFORM_INFO, type Platform } from "./platforms/catalog";
+import { isDashboardOnly, PLATFORM_INFO, type Platform } from "./platforms/catalog";
 import { PlatformError, type AdapterMedia } from "./platforms/types";
 import { markChannel, saveRefreshedCredentials, toAdapterChannel } from "./services/channels";
 import { refreshGroupStatus, type PlatformOverride } from "./services/posts";
@@ -53,6 +53,11 @@ export async function publishPost(postId: string): Promise<"published" | "retryi
     if (!channel) throw new PlatformError("CHANNEL_REMOVED", "The account was disconnected.");
     if (channel.status !== "active") {
       throw new PlatformError("CHANNEL_NOT_ACTIVE", `${channel.displayName} needs to be reconnected.`, false, undefined, true);
+    }
+
+    // Nothing made by the API, an AI assistant or an automation goes to YouTube until a person saves or retries it here.
+    if (isDashboardOnly(channel.platform) && (group.source ?? "dashboard") !== "dashboard") {
+      throw new PlatformError("NEEDS_APPROVAL", "This YouTube upload wasn't made in the Prasaar dashboard. Open the post and press Retry to approve it.");
     }
 
     const adapter = getAdapter(channel.platform as Platform);

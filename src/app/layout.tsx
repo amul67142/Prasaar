@@ -12,7 +12,7 @@ const brandFont = Bricolage_Grotesque({ variable: "--font-brand", subsets: ["lat
 
 export const metadata: Metadata = {
   title: { default: "Prasaar — schedule social posts from India", template: "%s · Prasaar" },
-  description: "Plan, schedule and publish to LinkedIn, YouTube, Telegram, Bluesky and Mastodon from one calendar, your code or your AI assistant. Facebook and Instagram coming soon.",
+  description: "Plan, schedule and publish to LinkedIn, YouTube, Telegram, Bluesky and Mastodon from one calendar, with an API and AI assistant support for every platform except YouTube. Facebook and Instagram coming soon.",
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };

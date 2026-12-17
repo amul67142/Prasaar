@@ -58,19 +58,21 @@ export interface AnalyticsView {
 
 const emptyTotals = (): Totals => ({ posts: 0, engagement: 0, likes: 0, comments: 0, shares: 0, saves: 0, views: 0, reach: 0 });
 
-export async function getAnalytics(ctx: Ctx, range: AnalyticsRange): Promise<AnalyticsView> {
+/** `exclude` leaves platforms out of every number, for callers that may not see them (the API). */
+export async function getAnalytics(ctx: Ctx, range: AnalyticsRange, exclude: readonly Platform[] = []): Promise<AnalyticsView> {
   await db();
   const ws = new Types.ObjectId(ctx.workspaceId);
   const now = Date.now();
   const from = new Date(now - range * 86_400_000);
   const prevFrom = new Date(now - 2 * range * 86_400_000);
+  const allowed = exclude.length ? { platform: { $nin: [...exclude] } } : {};
 
   const [channels, posts, prevPosts, workspace] = await Promise.all([
-    Channel.find({ workspaceId: ws }).sort({ createdAt: 1 }).lean() as Promise<ChannelDoc[]>,
-    Post.find({ workspaceId: ws, status: "published", publishedAt: { $gte: from } })
+    Channel.find({ workspaceId: ws, ...allowed }).sort({ createdAt: 1 }).lean() as Promise<ChannelDoc[]>,
+    Post.find({ workspaceId: ws, status: "published", publishedAt: { $gte: from }, ...allowed })
       .select("postGroupId channelId platform publishedAt permalink metrics metricsAt")
       .lean(),
-    Post.find({ workspaceId: ws, status: "published", publishedAt: { $gte: prevFrom, $lt: from } })
+    Post.find({ workspaceId: ws, status: "published", publishedAt: { $gte: prevFrom, $lt: from }, ...allowed })
       .select("metrics")
       .lean(),
     Workspace.findById(ws).select("analyticsRefreshedAt").lean(),
@@ -90,7 +92,11 @@ export async function getAnalytics(ctx: Ctx, range: AnalyticsRange): Promise<Ana
   // Follower history: total across channels per day, carrying each channel's last reading forward.
   const startDay = from.toISOString().slice(0, 10);
   const today = new Date(now).toISOString().slice(0, 10);
-  const stats = await ChannelStat.find({ workspaceId: ws, day: { $gte: addDaysYmd(startDay, -7) } })
+  const stats = await ChannelStat.find({
+    workspaceId: ws,
+    day: { $gte: addDaysYmd(startDay, -7) },
+    ...(exclude.length ? { channelId: { $in: channels.map((c) => c._id) } } : {}),
+  })
     .sort({ day: 1 })
     .select("channelId day followers")
     .lean();

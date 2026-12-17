@@ -8,7 +8,7 @@ import { apiUrl } from "@/lib/env";
 import { Glyph, PlatformIcon, UPCOMING } from "@/components/platform-icon";
 import { Button } from "@/components/ui/button";
 import { AWAITING_APPROVAL } from "@/lib/platforms/availability";
-import { PLATFORMS, PLATFORM_INFO, type Platform } from "@/lib/platforms/catalog";
+import { API_PLATFORMS, PLATFORMS, PLATFORM_INFO, type Platform } from "@/lib/platforms/catalog";
 
 // Facebook and Instagram open once Meta approves the app (see lib/platforms/availability.ts).
 const LIVE = PLATFORMS.filter((p) => !AWAITING_APPROVAL.includes(p));
@@ -33,7 +33,7 @@ const FEATURES = [
   {
     icon: Bot,
     title: "Built for AI agents",
-    body: "A REST API and an MCP server, so Claude, Codex, Cursor, n8n or your own scripts can draft, schedule and check posts for you.",
+    body: "A REST API and an MCP server, so Claude, Codex, Cursor, n8n or your own scripts can draft, schedule and check posts for you. YouTube stays in the dashboard, where you approve each video.",
   },
   {
     icon: Users,
@@ -71,11 +71,11 @@ const FAQ = [
   },
   {
     q: "Can AI assistants post for me?",
-    a: "Yes. Connect Claude, ChatGPT Codex, Cursor, VS Code or any MCP client with an API key and ask in plain words: \"Schedule this on LinkedIn tomorrow at 9.\" Assistants are told to confirm before publishing straight away, and every post goes through the same checks as the dashboard.",
+    a: "Yes. Connect Claude, ChatGPT Codex, Cursor, VS Code or any MCP client with an API key and ask in plain words: \"Schedule this on LinkedIn tomorrow at 9.\" Assistants are told to confirm before publishing straight away, and every post goes through the same checks as the dashboard. YouTube is the exception: assistants can't see your channel or post to it, so you schedule those videos yourself in the dashboard.",
   },
   {
     q: "Is there an API?",
-    a: "Yes, both are live. A REST API for scripts, n8n, Make and Zapier, and an MCP server for AI assistants. Create a key under API in the dashboard; the API docs are linked at the top of this page.",
+    a: "Yes, both are live. A REST API for scripts, n8n, Make and Zapier, and an MCP server for AI assistants. They cover every platform except YouTube, which you use from the dashboard. Create a key under API in the dashboard; the API docs are linked at the top of this page.",
   },
 ];
 
@@ -172,8 +172,8 @@ export default function Home() {
               The social media scheduler built for <span className="text-brand">AI agents</span>.
             </h1>
             <p className="mt-5 max-w-xl text-lg text-pretty text-muted-foreground">
-              Schedule to LinkedIn, YouTube, Telegram, Bluesky and Mastodon from one calendar, one API call, or a message to your AI assistant. Made for Indian
-              creators, businesses and the agencies that run them.
+              Schedule to LinkedIn, YouTube, Telegram, Bluesky and Mastodon from one calendar. Use our API or your AI assistant for every platform except YouTube. Made for
+              Indian creators, businesses and the agencies that run them.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button size="lg" className="h-11 px-5 text-[15px]" render={<Link href="/signup" />}>
@@ -291,7 +291,7 @@ function PricingFree() {
         <p className="text-sm font-medium text-brand">Pricing</p>
         <h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">Start free. No card needed.</h2>
         <p className="mt-3 text-lg text-muted-foreground">
-          Connect up to 3 accounts and post from the calendar, the API or your AI assistant. Plans for more accounts and agencies are coming, priced in rupees with GST invoices.
+          Connect up to 3 accounts and post from the calendar, the API or your AI assistant (YouTube from the calendar only). Plans for more accounts and agencies are coming, priced in rupees with GST invoices.
         </p>
       </div>
       <div className="rounded-3xl border-2 border-brand bg-background p-6 sm:p-8">
@@ -331,10 +331,10 @@ function AgentsSection() {
             <span className="inline-flex w-fit items-center gap-2 rounded-full bg-emerald-500/10 px-3 py-1 text-sm font-medium text-emerald-700 dark:text-emerald-400">
               <span className="size-2 rounded-full bg-emerald-500" /> REST API
             </span>
-            <h3 className="mt-4 text-2xl font-semibold tracking-tight">One POST request to publish everywhere.</h3>
+            <h3 className="mt-4 text-2xl font-semibold tracking-tight">One POST request, many platforms.</h3>
             <p className="mt-2 text-muted-foreground">Cron jobs, CI, n8n, Make, Zapier or your own app. Name the platforms, attach media by URL, pick a time.</p>
-            <ul className="mt-6 grid grid-cols-4 gap-4 sm:grid-cols-7">
-              {PLATFORMS.map((p) => {
+            <ul className="mt-6 grid grid-cols-4 gap-4 sm:grid-cols-6">
+              {API_PLATFORMS.map((p) => {
                 const soon = AWAITING_APPROVAL.includes(p);
                 return (
                   <li key={p} className="flex flex-col items-center gap-1.5 text-center text-xs text-muted-foreground" title={soon ? "Coming soon" : undefined}>
@@ -345,11 +345,12 @@ function AgentsSection() {
                 );
               })}
             </ul>
+            <p className="mt-4 text-sm text-muted-foreground">YouTube isn&apos;t available through the API or AI assistants. You schedule those videos yourself in the dashboard.</p>
             <pre className="mt-6 overflow-x-auto rounded-xl bg-zinc-950 p-4 text-xs leading-relaxed text-zinc-100">
               <code>{`POST ${apiUrl()}/v1/posts
 {
   "content": "Site visits open this Sunday!",
-  "platforms": ["linkedin", "youtube"],
+  "platforms": ["linkedin", "telegram"],
   "mediaUrls": ["https://example.com/flat-tour.mp4"],
   "scheduledAt": "2026-12-20T10:00:00+05:30"
 }`}</code>

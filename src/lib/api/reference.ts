@@ -12,12 +12,12 @@ export interface Endpoint {
 }
 
 const GROUP_STATUS_VALUES = ["draft", "scheduled", "publishing", "published", "partially_published", "failed"] as const;
-const PLATFORM_VALUES = ["instagram", "facebook", "linkedin", "youtube", "telegram", "bluesky", "mastodon"] as const;
+const PLATFORM_VALUES = ["instagram", "facebook", "linkedin", "telegram", "bluesky", "mastodon"] as const;
 
 export const ENDPOINTS: Endpoint[] = [
   { method: "GET", path: "/me", summary: "The workspace this key acts in, your role, timezone and plan limits." },
   { method: "GET", path: "/workspaces", summary: "Workspaces this key can act in (agencies: every client)." },
-  { method: "GET", path: "/channels", summary: "Connected accounts with id, platform, name and status." },
+  { method: "GET", path: "/channels", summary: "Connected accounts with id, platform, name and status. YouTube channels aren't listed." },
   { method: "GET", path: "/platforms", summary: "Rules per platform: text limits, media types and counts, formats." },
   {
     method: "POST",
@@ -29,7 +29,7 @@ export const ENDPOINTS: Endpoint[] = [
   {
     method: "GET",
     path: "/posts",
-    summary: "List posts, newest first.",
+    summary: "List posts, newest first. Posts that go to YouTube aren't included.",
     detail: "Query: status, platform, from, to (ISO 8601), limit (≤100), cursor.",
     query: [
       { name: "status", about: "Only posts in this state.", values: GROUP_STATUS_VALUES },
@@ -53,12 +53,12 @@ export const ENDPOINTS: Endpoint[] = [
     status: 201,
   },
   { method: "POST", path: "/media/{id}/complete", summary: "After the PUT: checks the file and marks it ready to attach." },
-  { method: "GET", path: "/analytics", summary: "Likes, comments, shares, views, reach, followers and top posts.", detail: "Query: range = 7, 30 or 90 (days).", query: [{ name: "range", about: "Days to cover. Default 30.", values: [7, 30, 90] }] },
+  { method: "GET", path: "/analytics", summary: "Likes, comments, shares, views, reach, followers and top posts, without YouTube.", detail: "Query: range = 7, 30 or 90 (days).", query: [{ name: "range", about: "Days to cover. Default 30.", values: [7, 30, 90] }] },
 ];
 
 export const POST_FIELDS: { name: string; type: string; about: string }[] = [
   { name: "content", type: "string", about: "The post text, shared by every account." },
-  { name: "platforms", type: "string[]", about: "Platform names (instagram, facebook, linkedin, youtube, telegram, bluesky, mastodon): every active account on them." },
+  { name: "platforms", type: "string[]", about: "Platform names (instagram, facebook, linkedin, telegram, bluesky, mastodon): every active account on them. YouTube is dashboard only." },
   { name: "channels", type: "string[]", about: "Or exact channel ids from GET /channels." },
   { name: "mediaUrls", type: "string[]", about: "Up to 10 public https URLs, downloaded and attached." },
   { name: "media", type: "string[]", about: "Or media ids you uploaded or imported." },
@@ -71,13 +71,14 @@ export const POST_FIELDS: { name: string; type: string; about: string }[] = [
     name: "platformSettings",
     type: "object",
     about:
-      'Per platform, e.g. { "linkedin": { "content": "…" }, "instagram": { "format": "reel" }, "youtube": { "title": "…", "privacy": "unlisted", "format": "reel", "tags": ["…"] } }.',
+      'Per platform, e.g. { "linkedin": { "content": "…" }, "instagram": { "format": "reel" } }.',
   },
 ];
 
 export const ERROR_CODES: { code: string; status: number; about: string }[] = [
   { code: "UNAUTHORIZED", status: 401, about: "Missing, unknown or revoked key." },
   { code: "FORBIDDEN", status: 403, about: "Your role in this workspace can't do that (e.g. a viewer creating posts)." },
+  { code: "DASHBOARD_ONLY", status: 403, about: "The channel or post is on YouTube, which works only from the dashboard." },
   { code: "NO_WORKSPACE", status: 403, about: "The key's owner no longer belongs to its workspace." },
   { code: "WORKSPACE_NOT_FOUND", status: 404, about: "The workspace you named isn't one this key can use." },
   { code: "NOT_FOUND", status: 404, about: "No post or media with that id in this workspace." },
@@ -114,7 +115,9 @@ export function docsMarkdown(base: string, apiRoot: string): string {
   const api = `${apiRoot}/v1`;
   return `# Prasaar API and MCP
 
-Prasaar schedules and publishes social media posts to LinkedIn, YouTube, Telegram, Bluesky and Mastodon. Facebook Pages and Instagram are coming soon, once Meta approves the app. The Free plan includes 3 connected accounts and 20 posts a month, API and MCP included.
+Prasaar schedules and publishes social media posts to LinkedIn, Telegram, Bluesky and Mastodon. Facebook Pages and Instagram are coming soon, once Meta approves the app. The Free plan includes 3 connected accounts and 20 posts a month, API and MCP included.
+
+YouTube isn't available through the API or MCP: neither can read a channel's data or upload to it. A person schedules YouTube videos in the dashboard.
 
 - REST base URL: ${api}
 - MCP server (Streamable HTTP): ${apiRoot}/mcp
@@ -147,7 +150,7 @@ POST ${api}/posts with JSON:
 
 ${POST_FIELDS.map((f) => `- \`${f.name}\` (${f.type}): ${f.about}`).join("\n")}
 
-Leave out every time field for a draft. Instagram and YouTube need media. Check limits with GET /platforms.
+Leave out every time field for a draft. Instagram needs media. Check limits with GET /platforms.
 
 \`\`\`bash
 curl ${api}/posts \\

@@ -20,7 +20,7 @@ import {
 import { AppError, notFound } from "../errors";
 import { planLimits } from "../plans";
 import { assertCan, type Ctx } from "../session";
-import { PLATFORMS, type Platform } from "../platforms/catalog";
+import { DASHBOARD_ONLY_MESSAGE, isDashboardOnly, PLATFORMS, type Platform } from "../platforms/catalog";
 import {
   validatePost,
   YOUTUBE_CATEGORY_IDS,
@@ -37,7 +37,7 @@ import { addDaysYmd, weekdayOfYmd, ymd, zonedToUtc } from "../time";
 import { loadPostMedia, toMediaView, type MediaView } from "./media";
 import { METRIC_KEYS, type MetricKey } from "../platforms/analytics-info";
 
-const override = z.object({
+export const platformOverrideSchema = z.object({
   content: z.string().max(70000).optional(),
   firstComment: z.string().max(5000).optional(),
   format: z.enum(["feed", "reel", "story"]).optional(),
@@ -61,14 +61,14 @@ const override = z.object({
   playlistChannelId: z.string().max(64).optional(),
   playlistTitle: z.string().max(200).optional(),
 });
-export type PlatformOverride = z.infer<typeof override>;
+export type PlatformOverride = z.infer<typeof platformOverrideSchema>;
 
 export const postInputSchema = z.object({
   content: z.string().max(70000).default(""),
   channelIds: z.array(z.string()).max(200).default([]),
   mediaIds: z.array(z.string()).max(20).default([]),
   firstComment: z.string().max(5000).optional(),
-  perPlatform: z.partialRecord(z.enum(PLATFORMS), override).default({}),
+  perPlatform: z.partialRecord(z.enum(PLATFORMS), platformOverrideSchema).default({}),
   when: z.discriminatedUnion("mode", [
     z.object({ mode: z.literal("draft") }),
     z.object({ mode: z.literal("now") }),
@@ -96,7 +96,7 @@ export interface PostView {
 export interface PostGroupView {
   id: string;
   content: string;
-  perPlatform: Partial<Record<Platform, z.infer<typeof override>>>;
+  perPlatform: Partial<Record<Platform, PlatformOverride>>;
   firstComment?: string;
   channelIds: string[];
   media: MediaView[];
@@ -282,6 +282,9 @@ export async function savePostGroup(ctx: Ctx, rawInput: PostInput, opts: { id?: 
   if (!isDraft && input.channelIds.length === 0) throw new AppError("NO_CHANNELS", "Pick at least one account to post to.", 400, "channelIds");
 
   const channels = await loadChannels(ctx, input.channelIds);
+  const fromDashboard = (opts.source ?? "dashboard") === "dashboard";
+  const hasDashboardOnly = channels.some((c) => isDashboardOnly(c.platform));
+  if (hasDashboardOnly && !fromDashboard) throw new AppError("DASHBOARD_ONLY", DASHBOARD_ONLY_MESSAGE, 403, "channelIds");
   const media = await loadPostMedia(ctx.workspaceId, input.mediaIds);
   const thumbId = input.perPlatform.youtube?.thumbnailId;
   if (thumbId) {
@@ -318,6 +321,8 @@ export async function savePostGroup(ctx: Ctx, rawInput: PostInput, opts: { id?: 
   if (group) {
     await Post.deleteMany({ postGroupId: group._id, status: { $in: UNDELIVERED } });
     Object.assign(group, fields);
+    // A person saved it here, which is the approval the publisher looks for before a YouTube upload.
+    if (hasDashboardOnly) group.source = "dashboard";
     await group.save();
   } else {
     group = await PostGroup.create({ ...fields, workspaceId: ctx.workspaceId, createdBy: ctx.userId, source: opts.source ?? "dashboard" });
@@ -387,7 +392,8 @@ export async function retryPost(ctx: Ctx, postId: string) {
   const now = new Date();
   Object.assign(post, { status: "scheduled", scheduledAt: now, attempts: 0, nextAttemptAt: undefined, lastError: undefined });
   await post.save();
-  await PostGroup.updateOne({ _id: post.postGroupId }, { status: "publishing" });
+  // Retrying YouTube is only possible in the dashboard, so it counts as a person's approval.
+  await PostGroup.updateOne({ _id: post.postGroupId }, { status: "publishing", ...(isDashboardOnly(post.platform) ? { source: "dashboard" } : {}) });
   await enqueuePublish(post._id.toString(), now);
 }
 

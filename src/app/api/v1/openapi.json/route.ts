@@ -54,7 +54,7 @@ export function GET() {
     info: {
       title: "Prasaar API",
       version: "1.0.0",
-      description: "Schedule and publish posts to LinkedIn, YouTube, Telegram, Bluesky and Mastodon (Instagram and Facebook Pages are coming soon). Docs: " + appUrl() + "/docs",
+      description: "Schedule and publish posts to LinkedIn, Telegram, Bluesky and Mastodon (Instagram and Facebook Pages are coming soon). YouTube isn't available through the API. Docs: " + appUrl() + "/docs",
     },
     servers: [{ url: `${apiUrl()}/v1` }],
     security: [{ bearer: [] }],

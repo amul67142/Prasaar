@@ -19,6 +19,43 @@ On 15 December 2026, 2 of the 100 were used.
 4. [x] (submitted 15 December 2026, under review; Google says up to 4-6 weeks, first email within 3-5 days) **Submit.** Open [Verification centre](https://console.cloud.google.com/auth/verification?project=grand-store-353915) and click
        **Prepare for verification**, then follow it to the end.
 5. [ ] Answer Google's emails. They often ask for a clearer video or more detail.
+   - 17 December 2026: **refused as submitted**, because our API and MCP server could reach YouTube (Developer Policies III.I.15).
+     Fixed by taking YouTube out of the API, MCP and ingest routes. The reply to send is below.
+
+## Keep YouTube out of the API
+
+Google approves us on the condition that no API, AI assistant or automation of ours reaches YouTube. `DASHBOARD_ONLY` in
+`src/lib/platforms/catalog.ts` enforces it, and `npm run api:check` tests it. Don't add YouTube to a new API, MCP tool, webhook or
+integration without asking Google first.
+
+## Reply to Google's email of 17 December 2026
+
+Send it only after the changes are live on prasaar.site, as a reply in the same email thread.
+
+```text
+Hello,
+
+Thank you for the review. We have removed YouTube from our API, our MCP server for AI assistants, and our automation endpoints. The change is live.
+
+What changed:
+- The API, MCP server and automation endpoints cannot upload to YouTube, or create, edit, schedule, retry or delete a post that goes to YouTube. Such requests are refused.
+- They do not return YouTube data. YouTube channels, posts that go to YouTube, video links, view, like and comment counts, and subscriber counts are all left out.
+- YouTube works only in the Prasaar dashboard. A signed-in user chooses the video, title, description, privacy and time of each upload, and saves it themselves.
+- As a second check, our publishing system stops any YouTube upload that was not saved or approved by a person in the dashboard.
+
+Our homepage, privacy policy and API documentation now say this:
+- Homepage: https://prasaar.site
+- Privacy policy, YouTube section: https://prasaar.site/privacy#google
+- API documentation: https://prasaar.site/docs
+- API specification: https://api.prasaar.site/v1/openapi.json
+
+The scopes we request and how we use them have not changed. The demo video still shows the current YouTube flow in the dashboard: https://youtu.be/RCgbIIACEcY
+
+Please let us know if you need anything else.
+
+Best regards,
+Prasaar
+```
 
 ## "How will the scopes be used?" (limit 1,000 characters)
 

@@ -6,7 +6,7 @@ export function GET() {
   const api = apiUrl();
   const body = `# Prasaar
 
-> Social media scheduler built for AI agents, made in India. Schedule and publish to LinkedIn, YouTube, Telegram, Bluesky and Mastodon from a calendar, a REST API or an MCP server (Facebook and Instagram coming soon). Free plan: 3 connected accounts, 20 posts a month.
+> Social media scheduler built for AI agents, made in India. Schedule and publish to LinkedIn, Telegram, Bluesky and Mastodon from a calendar, a REST API or an MCP server (Facebook and Instagram coming soon). YouTube can be scheduled only by a person in the dashboard, never through the API or MCP. Free plan: 3 connected accounts, 20 posts a month.
 
 ## Docs
 

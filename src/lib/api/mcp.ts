@@ -1,12 +1,12 @@
 import "server-only";
 import { z } from "zod";
-import { PLATFORMS } from "../platforms/catalog";
 import { GROUP_STATUSES } from "../db/models";
 import type { Ctx } from "../session";
 import { errorBody } from "./http";
 import { keyWorkspaces, resolveApiCtx, type ApiCaller } from "./keys";
 import {
   analyticsOp,
+  apiPlatform,
   apiPostSchema,
   assertObjectId,
   completeMediaOp,
@@ -29,14 +29,15 @@ import { withIdempotency } from "./http";
 
 export const SUPPORTED_PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 
-export const SERVER_INSTRUCTIONS = `Prasaar schedules and publishes social media posts to Instagram, Facebook Pages, LinkedIn, YouTube, Telegram, Bluesky and Mastodon.
+export const SERVER_INSTRUCTIONS = `Prasaar schedules and publishes social media posts to Instagram, Facebook Pages, LinkedIn, Telegram, Bluesky and Mastodon.
 
 How to work with it:
 - Start with list_channels to see the connected accounts. Accounts are connected by the user in the Prasaar dashboard, never through these tools.
 - To post, call create_post with the text and either channel ids or platform names. Omit every time field to save a draft; use scheduledAt (ISO 8601 with a timezone), queue (next free slot) or publishNow.
 - Confirm with the user before using publishNow or deleting anything: published posts go out immediately and publicly.
-- Instagram and YouTube need media. Pass public image or video URLs in mediaUrls, or upload with create_media_upload then complete_media_upload.
-- Call get_platform_rules if unsure about character limits, media types or formats (Reels, Stories, YouTube Shorts).
+- YouTube isn't available here. If the user asks for it, tell them to post to YouTube themselves in the Prasaar dashboard.
+- Instagram needs media. Pass public image or video URLs in mediaUrls, or upload with create_media_upload then complete_media_upload.
+- Call get_platform_rules if unsure about character limits, media types or formats (Reels, Stories).
 - Pass an idempotencyKey (any unique string) to create_post so a retried call never posts twice.
 - Times: the workspace timezone is in get_account; scheduledAt must include an offset, e.g. 2026-12-20T09:00:00+05:30.
 - Agencies: a key can cover several client workspaces. Call list_workspaces, then pass workspace (id or name) to every other tool.`;
@@ -58,7 +59,7 @@ const postId = z.string().describe("Post id from create_post or list_posts.");
 const postFields = {
   content: z.string().max(70000).optional().describe("The post text, shared by every account unless platformSettings overrides it."),
   channels: z.array(z.string()).optional().describe("Channel ids from list_channels."),
-  platforms: z.array(z.enum(PLATFORMS)).optional().describe("Or name platforms instead: every active account on them is used."),
+  platforms: z.array(apiPlatform).optional().describe("Or name platforms instead: every active account on them is used."),
   media: z.array(z.string()).optional().describe("Media ids from the library or an upload."),
   mediaUrls: z.array(z.url()).max(10).optional().describe("Public https image/video/PDF URLs to download and attach."),
   firstComment: z.string().max(5000).optional().describe("Posted as the first comment right after publishing (where the platform supports it)."),
@@ -70,7 +71,7 @@ const postFields = {
     .record(z.string(), z.record(z.string(), z.unknown()))
     .optional()
     .describe(
-      "Per-platform options keyed by platform, e.g. {\"instagram\":{\"format\":\"reel\"},\"youtube\":{\"title\":\"…\",\"privacy\":\"unlisted\",\"format\":\"reel\"},\"linkedin\":{\"content\":\"text just for LinkedIn\"}}. Formats: feed, reel, story (YouTube reel = Short).",
+      "Per-platform options keyed by platform, e.g. {\"instagram\":{\"format\":\"reel\"},\"linkedin\":{\"content\":\"text just for LinkedIn\"}}. Formats: feed, reel, story.",
     ),
 };
 
@@ -117,11 +118,11 @@ export const TOOLS: Tool[] = [
   {
     name: "list_posts",
     title: "List posts",
-    description: "Posts newest first, with each account's delivery status. Filter by status, platform or a date range on the scheduled time.",
+    description: "Posts newest first, with each account's delivery status. Posts that go to YouTube aren't included. Filter by status, platform or a date range on the scheduled time.",
     schema: z.object({
       workspace,
       status: z.enum(GROUP_STATUSES).optional(),
-      platform: z.enum(PLATFORMS).optional(),
+      platform: apiPlatform.optional(),
       from: z.iso.datetime({ offset: true }).optional().describe("Scheduled on or after (ISO 8601)."),
       to: z.iso.datetime({ offset: true }).optional().describe("Scheduled on or before (ISO 8601)."),
       limit: z.number().int().min(1).max(100).optional(),
@@ -223,7 +224,7 @@ export const TOOLS: Tool[] = [
   {
     name: "get_analytics",
     title: "Get analytics",
-    description: "Likes, comments, shares, views, reach, follower growth per account, and top posts for the last 7, 30 or 90 days.",
+    description: "Likes, comments, shares, views, reach, follower growth per account, and top posts for the last 7, 30 or 90 days. YouTube isn't included.",
     schema: z.object({ workspace, rangeDays: z.union([z.literal(7), z.literal(30), z.literal(90)]).optional() }),
     annotations: { readOnlyHint: true },
     run: ({ ctx, input }) => analyticsOp(ctx, input.rangeDays as number | undefined),

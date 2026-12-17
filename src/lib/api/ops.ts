@@ -6,7 +6,7 @@ import { appUrl } from "../env";
 import { AppError, isAppError, notFound } from "../errors";
 import { planLimits } from "../plans";
 import { ANALYTICS_SUPPORT } from "../platforms/analytics-info";
-import { PLATFORM_INFO, PLATFORMS } from "../platforms/catalog";
+import { API_PLATFORMS, DASHBOARD_ONLY, DASHBOARD_ONLY_MESSAGE, isDashboardOnly, PLATFORM_INFO } from "../platforms/catalog";
 import { AWAITING_APPROVAL } from "../platforms/availability";
 import { assertPublicHttpsOrigin } from "../platforms/connect/safe-url";
 import { PLATFORM_RULES } from "../platforms/rules";
@@ -17,7 +17,7 @@ import { completeUpload, createUpload, type MediaView } from "../services/media"
 import {
   deletePostGroup,
   getPostGroup,
-  postInputSchema,
+  platformOverrideSchema,
   retryPost,
   savePostGroup,
   type PostGroupView,
@@ -28,6 +28,9 @@ import { GROUP_STATUSES } from "../db/models";
 // The operations behind both the REST API (/api/v1) and the MCP server (/api/mcp).
 // Each takes a Ctx for one workspace and returns plain JSON; permissions, validation,
 // scheduling and publishing all go through the same services the dashboard uses.
+//
+// YouTube is the exception: its developer policies don't allow offering its data or uploads
+// through an API of our own, so no operation here shows, creates or changes anything on it.
 
 export type Source = "api" | "mcp";
 
@@ -59,7 +62,7 @@ export async function getAccount(ctx: Ctx) {
 export async function listChannelsOp(ctx: Ctx) {
   const channels = await listChannels(ctx);
   return {
-    channels: channels.map((c) => ({
+    channels: channels.filter((c) => !isDashboardOnly(c.platform)).map((c) => ({
       id: c.id,
       platform: c.platform,
       name: c.displayName,
@@ -74,7 +77,7 @@ export async function listChannelsOp(ctx: Ctx) {
 /** What each platform accepts, so an agent can shape a post before sending it. */
 export function platformRules() {
   return {
-    platforms: PLATFORMS.map((p) => {
+    platforms: API_PLATFORMS.map((p) => {
       const r = PLATFORM_RULES[p];
       const soon = AWAITING_APPROVAL.includes(p);
       return {
@@ -100,14 +103,19 @@ export function platformRules() {
 
 // ---------- posts ----------
 
-const platformSettings = postInputSchema.shape.perPlatform;
+const refuseDashboardOnly = (iss: { input?: unknown }) => (isDashboardOnly(String(iss.input)) ? DASHBOARD_ONLY_MESSAGE : undefined);
+export const apiPlatform = z.enum(API_PLATFORMS, { error: refuseDashboardOnly });
+// The other override fields (title, privacy, tags…) are YouTube's.
+const platformSettings = z.partialRecord(apiPlatform, platformOverrideSchema.pick({ content: true, firstComment: true, format: true }), {
+  error: (iss) => ((iss as { keys?: string[] }).keys?.some(isDashboardOnly) ? DASHBOARD_ONLY_MESSAGE : undefined),
+});
 
 /** The friendly input the API and MCP accept; turned into the dashboard's PostInput. */
 export const apiPostSchema = z
   .object({
     content: z.string().max(70000).optional(),
     channels: z.array(z.string()).max(200).optional(),
-    platforms: z.array(z.enum(PLATFORMS)).max(PLATFORMS.length).optional(),
+    platforms: z.array(apiPlatform).max(API_PLATFORMS.length).optional(),
     media: z.array(z.string()).max(20).optional(),
     mediaUrls: z.array(z.url()).max(10).optional(),
     firstComment: z.string().max(5000).optional(),
@@ -165,9 +173,19 @@ export async function createPostOp(ctx: Ctx, input: ApiPostInput, source: Source
   return postView(ctx, group);
 }
 
+/** The post, unless it goes to YouTube: those can be seen and changed only in the dashboard. */
+async function apiPostGroup(ctx: Ctx, id: string): Promise<PostGroupView> {
+  const group = await getPostGroup(ctx, id);
+  const hidden =
+    group.posts.some((p) => isDashboardOnly(p.platform)) ||
+    (await Channel.exists({ _id: { $in: group.channelIds }, workspaceId: ctx.workspaceId, platform: { $in: [...DASHBOARD_ONLY] } }));
+  if (hidden) throw new AppError("DASHBOARD_ONLY", `This post goes to YouTube. ${DASHBOARD_ONLY_MESSAGE}`, 403);
+  return group;
+}
+
 /** Changes only the fields given; anything left out keeps its current value. */
 export async function updatePostOp(ctx: Ctx, id: string, input: ApiPostInput, source: Source) {
-  const current = await getPostGroup(ctx, id);
+  const current = await apiPostGroup(ctx, id);
   const timeGiven = input.publishNow || input.queue || input.scheduledAt || input.draft;
   const when: PostInput["when"] = timeGiven
     ? whenOf(input)
@@ -190,17 +208,18 @@ export async function updatePostOp(ctx: Ctx, id: string, input: ApiPostInput, so
 }
 
 export async function getPostOp(ctx: Ctx, id: string) {
-  return postView(ctx, await getPostGroup(ctx, id));
+  return postView(ctx, await apiPostGroup(ctx, id));
 }
 
 export async function deletePostOp(ctx: Ctx, id: string) {
+  await apiPostGroup(ctx, id);
   await deletePostGroup(ctx, id);
   return { deleted: true, id };
 }
 
 /** Retries every failed delivery of a post. */
 export async function retryPostOp(ctx: Ctx, id: string) {
-  const group = await getPostGroup(ctx, id);
+  const group = await apiPostGroup(ctx, id);
   const failed = group.posts.filter((p) => p.status === "failed");
   if (!failed.length) throw new AppError("NOTHING_TO_RETRY", "None of this post's deliveries have failed.", 409);
   for (const p of failed) await retryPost(ctx, p.id);
@@ -209,7 +228,7 @@ export async function retryPostOp(ctx: Ctx, id: string) {
 
 const listSchema = z.object({
   status: z.enum(GROUP_STATUSES).optional(),
-  platform: z.enum(PLATFORMS).optional(),
+  platform: apiPlatform.optional(),
   from: z.iso.datetime({ offset: true }).optional(),
   to: z.iso.datetime({ offset: true }).optional(),
   limit: z.coerce.number().int().min(1).max(100).optional(),
@@ -221,14 +240,15 @@ export type ListPostsInput = z.input<typeof listSchema>;
 export async function listPostsOp(ctx: Ctx, raw: ListPostsInput) {
   const q = listSchema.parse(raw);
   await db();
-  const filter: Record<string, unknown> = { workspaceId: ctx.workspaceId };
+  // Leave out posts that go to YouTube, including ones whose channel has since been removed.
+  const hidden = { workspaceId: ctx.workspaceId, platform: { $in: [...DASHBOARD_ONLY] } };
+  const [hiddenChannels, hiddenGroups] = await Promise.all([Channel.find(hidden).distinct("_id"), Post.find(hidden).distinct("postGroupId")]);
+  const channelFilter: Record<string, unknown> = { $nin: hiddenChannels };
+  if (q.platform) channelFilter.$in = await Channel.find({ workspaceId: ctx.workspaceId, platform: q.platform }).distinct("_id");
+  const filter: Record<string, unknown> = { workspaceId: ctx.workspaceId, channelIds: channelFilter };
   if (q.status) filter.status = q.status;
-  if (q.platform) {
-    const ids = await Channel.find({ workspaceId: ctx.workspaceId, platform: q.platform }).distinct("_id");
-    filter.channelIds = { $in: ids };
-  }
   if (q.from || q.to) filter.scheduledAt = { ...(q.from ? { $gte: new Date(q.from) } : {}), ...(q.to ? { $lte: new Date(q.to) } : {}) };
-  if (q.cursor) filter._id = { $lt: new Types.ObjectId(q.cursor) };
+  filter._id = { $nin: hiddenGroups, ...(q.cursor ? { $lt: new Types.ObjectId(q.cursor) } : {}) };
 
   const limit = q.limit ?? 25;
   const docs = (await PostGroup.find(filter).sort({ _id: -1 }).limit(limit + 1).lean()) as (PostGroupDoc & { createdAt: Date })[];
@@ -268,7 +288,7 @@ async function postView(ctx: Ctx, g: PostGroupView) {
     content: g.content,
     scheduledAt: g.scheduledAt,
     firstComment: g.firstComment,
-    platformSettings: g.perPlatform,
+    platformSettings: Object.fromEntries(Object.entries(g.perPlatform).filter(([p]) => !isDashboardOnly(p))),
     media: g.media.map((m) => ({ id: m.id, url: m.url, kind: m.kind, filename: m.filename })),
     deliveries: g.posts.map((p) => ({
       channelId: p.channelId,
@@ -384,7 +404,7 @@ export async function analyticsOp(ctx: Ctx, rangeDays = 30) {
   if (!(ANALYTICS_RANGES as readonly number[]).includes(rangeDays)) {
     throw new AppError("INVALID_REQUEST", `range: use ${ANALYTICS_RANGES.join(", ")} (days).`, 400, "range");
   }
-  const a = await getAnalytics(ctx, rangeDays as AnalyticsRange);
+  const a = await getAnalytics(ctx, rangeDays as AnalyticsRange, DASHBOARD_ONLY);
   return {
     rangeDays: a.range,
     totals: a.totals,

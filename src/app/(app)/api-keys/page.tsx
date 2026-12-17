@@ -45,7 +45,7 @@ async function Content() {
           <CodeTabs examples={apiExamples(api)} />
         </div>
         <p className="mt-4 text-sm text-muted-foreground">
-          API and MCP access are free and included, with the same plan limits as the dashboard. Up to 300 requests a minute per key.
+          API and MCP access are free and included, with the same plan limits as the dashboard. Up to 300 requests a minute per key. YouTube works only from the dashboard.
         </p>
       </section>
     </div>

@@ -97,6 +97,6 @@ ${httpJson}`,
 export const AGENT_PROMPTS = [
   { you: "Schedule a LinkedIn post for tomorrow at 9 am saying we're hiring two engineers in Pune.", ai: "Scheduled for tomorrow, 9:00 AM IST, on your LinkedIn profile." },
   { you: "Turn this blog link into a LinkedIn post and a Telegram post for Friday evening.", ai: "Created both, with the blog's cover image. Scheduled for Fri 6:30 PM." },
-  { you: "What's going out next week, and did anything fail?", ai: "9 posts across LinkedIn, YouTube and Telegram. One YouTube Short failed: the channel needs reconnecting." },
-  { you: "How did our YouTube do this month?", ai: "12 videos, 1,840 likes, 96 comments, 31k views. Best: Tuesday's Short with 6.2k views." },
+  { you: "What's going out next week, and did anything fail?", ai: "9 posts across LinkedIn, Bluesky and Telegram. One LinkedIn post failed: the account needs reconnecting." },
+  { you: "How did our Mastodon do this month?", ai: "12 posts, 840 likes, 96 comments, 130 shares. Best: Tuesday's launch post with 210 likes." },
 ];

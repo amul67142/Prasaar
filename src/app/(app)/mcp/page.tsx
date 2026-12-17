@@ -53,7 +53,7 @@ export default function McpPage() {
           </ul>
           <p className="mt-4 flex items-start gap-2 text-sm text-muted-foreground">
             <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-600" />
-            Assistants are told to confirm before publishing immediately or deleting. Everything they do goes through the same checks, queue and logs as the dashboard.
+            Assistants are told to confirm before publishing immediately or deleting. Everything they do goes through the same checks, queue and logs as the dashboard. They can&apos;t see or post to YouTube; do that here yourself.
           </p>
         </section>
 

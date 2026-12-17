@@ -60,8 +60,12 @@ export default function PrivacyPage() {
       <p>
         We don&apos;t edit or delete videos already on your channel, or read your comments, messages or watch history. We store the access tokens (encrypted), the channel details, links to
         your published videos and the counts above. We don&apos;t sell Google user data, use it for advertising or credit decisions, or use it to train AI models. We share it only with the
-        hosting providers that run {LEGAL.product}, the members of your workspace, and any app or AI assistant you give one of your {LEGAL.product} API keys. Our staff read it only if you ask for
+        hosting providers that run {LEGAL.product} and the members of your workspace. Our staff read it only if you ask for
         help, for security, or where the law requires it.
+      </p>
+      <p>
+        YouTube works only inside the {LEGAL.product} dashboard. Our API, our connection for AI assistants (MCP) and automations can&apos;t read your YouTube data or upload to your channel, even with
+        your API key. Every YouTube upload is one that a signed-in person in your workspace created or approved in the dashboard.
       </p>
       <p>
         {LEGAL.product}&apos;s use and transfer to any other app of information received from Google APIs will adhere to the{" "}

@@ -1,7 +1,7 @@
 // End-to-end check of the machine ingest routes: auth, media upload, post creation.
 // Run: npm run ingest:smoke   (needs `npm run dev` running and a local MongoDB)
 //
-// Seeds a workspace and a YouTube channel, then drives the real HTTP routes
+// Seeds a workspace with a YouTube and a Mastodon channel, then drives the real HTTP routes
 // exactly as the clip pipeline does. It has to share the database the dev
 // server is reading, so it uses MONGODB_URI as given rather than its own.
 import assert from "node:assert/strict";
@@ -45,6 +45,13 @@ await upsertChannels(ctx, [
     credentials: { accessToken: "x", refreshToken: "y", expiresAt: Date.now() + 3.6e6 },
     meta: { username: "smokeclips" },
   },
+  {
+    platform: "mastodon" as const,
+    externalId: "clips@test",
+    displayName: "Smoke Toots",
+    credentials: { accessToken: "x" },
+    meta: { instance: "https://masto.example", accountId: "clips", username: "clips", maxChars: 500 },
+  },
 ]);
 
 // INGEST_WORKSPACE_ID is deliberately not set: with one workspace present,
@@ -74,13 +81,13 @@ step("ingest routes reject missing and wrong secrets");
 const chans = await call("/api/ingest/channels");
 assert.equal(chans.status, 200);
 const list = chans.body.data as unknown as { platform: string; status: string }[];
-assert.ok(list.some((c) => c.platform === "youtube" && c.status === "active"), "youtube channel listed");
-step("channels listed");
+assert.deepEqual(list.map((c) => c.platform), ["mastodon"], "YouTube is dashboard only, so it isn't listed");
+step("channels listed, without YouTube");
 
 // 3. A post with no media is refused before anything is created.
 const noMedia = await call("/api/ingest/post", {
   method: "POST",
-  body: JSON.stringify({ content: "x", platforms: ["youtube"], when: { mode: "draft" } }),
+  body: JSON.stringify({ content: "x", platforms: ["mastodon"], when: { mode: "draft" } }),
 });
 assert.equal(noMedia.status, 400);
 assert.equal(noMedia.body.error?.code, "NO_MEDIA");
@@ -115,29 +122,35 @@ assert.equal(done.status, 200);
 assert.equal((done.body.data as unknown as { status: string }).status, "ready");
 step("media reserved, uploaded straight to storage, marked ready");
 
-// 6. Creating the post returns a draft carrying the YouTube metadata.
+// 6. Creating the post returns a draft.
 const post = await call("/api/ingest/post", {
   method: "POST",
   body: JSON.stringify({
     content: "A clip description.\nvia Some Creator",
     mediaIds: [media.id],
-    platforms: ["youtube"],
+    platforms: ["mastodon"],
     when: { mode: "draft" },
-    youtube: { title: "GTA 6 at 30fps: why the PS5 Pro can't do better", tags: ["gta 6", "gta 6 fps"] },
   }),
 });
 assert.equal(post.status, 200, JSON.stringify(post.body));
 const group = post.body.data as unknown as { id: string; status: string };
 assert.equal(group.status, "draft");
-step("post created as a draft with YouTube metadata");
+step("post created as a draft");
 
 // 7. Defaulting to draft is deliberate: a runaway producer must not publish.
 const defaulted = await call("/api/ingest/post", {
   method: "POST",
-  body: JSON.stringify({ mediaIds: [media.id], platforms: ["youtube"] }),
+  body: JSON.stringify({ mediaIds: [media.id] }),
 });
 assert.equal((defaulted.body.data as unknown as { status: string }).status, "draft");
 step("omitting `when` defaults to draft, never to publishing");
+
+// 8. YouTube uploads have to be made by a person in the dashboard.
+for (const body of [{ platforms: ["youtube"] }, { youtube: { title: "x" } }]) {
+  const refused = await call("/api/ingest/post", { method: "POST", body: JSON.stringify({ mediaIds: [media.id], ...body }) });
+  assert.equal(refused.body.error?.code, "DASHBOARD_ONLY");
+}
+step("YouTube refused");
 
 console.log("\nall ingest checks passed");
 await mongoose.close();

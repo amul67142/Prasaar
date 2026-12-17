@@ -169,7 +169,7 @@ try {
   await call("Account", "Who am I", "GET", "/v1/me", { status: 200, doc: "GET /me", check: (b) => b.plan.name !== "Free" && "not on Free" });
   await call("Account", "List workspaces (agency key)", "GET", "/v1/workspaces", { key: keys.all.key, status: 200, doc: "GET /workspaces", check: (b) => b.workspaces.length !== 2 && "expected 2" });
   await call("Account", "List connected accounts", "GET", "/v1/channels", { status: 200, doc: "GET /channels", check: (b) => b.channels[0]?.id !== channel.id && "wrong account" });
-  await call("Account", "Platform rules", "GET", "/v1/platforms", { status: 200, doc: "GET /platforms", check: (b) => b.platforms.length !== 7 && "expected 7 platforms" });
+  await call("Account", "Platform rules", "GET", "/v1/platforms", { status: 200, doc: "GET /platforms", check: (b) => b.platforms.length !== 6 && "expected 6 platforms" });
   await call("Account", "Pick a client workspace by name", "GET", "/v1/channels", { key: keys.all.key, headers: { "X-Prasaar-Workspace": "Sunrise Cafe" }, status: 200, check: (b) => b.channels[0]?.name !== "Sunrise Cafe" && "wrong workspace" });
   await call("Account", "Pick a client workspace with ?workspace=", "GET", `/v1/me?workspace=${client._id}`, { key: keys.all.key, status: 200, check: (b) => b.workspace.name !== "Sunrise Cafe" && "wrong workspace" });
   await call("Account", "One-workspace key can't reach another workspace", "GET", "/v1/me", { headers: { "X-Prasaar-Workspace": client._id.toString() }, status: 404, code: "WORKSPACE_NOT_FOUND" });
@@ -212,6 +212,7 @@ try {
   await call("Posts", "Time in the past", "POST", "/v1/posts", { body: { content: "hi", platforms: ["mastodon"], scheduledAt: "2025-01-01T10:00:00+05:30" }, status: 400, code: "SCHEDULED_TIME_IN_PAST" });
   await call("Posts", "More than 30 days ahead on Free", "POST", "/v1/posts", { body: { content: "hi", platforms: ["mastodon"], scheduledAt: inDays(45) }, status: 400, code: "SCHEDULE_TOO_FAR" });
   await call("Posts", "Platform not connected", "POST", "/v1/posts", { body: { content: "hi", platforms: ["linkedin"] }, status: 400, code: "CHANNEL_NOT_CONNECTED" });
+  await call("Posts", "YouTube is dashboard only", "POST", "/v1/posts", { body: { content: "hi", platforms: ["youtube"] }, status: 400, code: "INVALID_REQUEST" });
   await call("Posts", "No account chosen", "POST", "/v1/posts", { body: { content: "hi", publishNow: true }, status: 400, code: "NO_CHANNELS" });
   await call("Posts", "Malformed channel id", "POST", "/v1/posts", { body: { content: "hi", channels: ["abc"] }, status: 400, code: "INVALID_ID" });
   await call("Posts", "Channel from another workspace", "POST", "/v1/posts", { body: { content: "hi", channels: [missing] }, status: 400, code: "CHANNEL_NOT_FOUND" });
@@ -267,7 +268,7 @@ try {
   await tool("list_workspaces", {}, { check: (r) => r.workspaces.length !== 2 && "expected 2" });
   await tool("get_account", { workspace: "Acme Realty" }, { check: (r) => r.plan.name !== "Free" && "wrong plan" });
   await tool("list_channels", { workspace: "Acme Realty" }, { check: (r) => r.channels.length !== 1 && "expected 1" });
-  await tool("get_platform_rules", {}, { check: (r) => r.platforms.length !== 7 && "expected 7" });
+  await tool("get_platform_rules", {}, { check: (r) => r.platforms.length !== 6 && "expected 6" });
   const viaMcp = await tool("create_post", { workspace: "Acme Realty", content: "From an AI assistant", platforms: ["mastodon"], idempotencyKey: "agent-1" }, { doc: "mcp", check: (r) => r.status !== "draft" && "not a draft" });
   const mcpPost = viaMcp.body.result?.structuredContent?.id as string;
   await tool("create_post", { workspace: "Acme Realty", content: "From an AI assistant", platforms: ["mastodon"], idempotencyKey: "agent-1" }, { title: "create_post again with the same idempotencyKey", check: (r) => r.id !== mcpPost && "made a second post" });
