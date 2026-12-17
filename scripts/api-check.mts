@@ -231,29 +231,11 @@ ok(`MCP: initialize, ${tools.length} tools with JSON schemas, calls across clien
   assert.notEqual((await Post.findById(job._id).lean())?.lastError?.code, "NEEDS_APPROVAL", "a person's Retry approves it");
   globalThis.fetch = realFetch;
 
-  // The same goes for the ingest routes our own pipelines use.
-  process.env.INGEST_SECRET = "check";
-  process.env.INGEST_WORKSPACE_ID = client._id.toString();
-  await Member.updateOne({ workspaceId: client._id, userId: user._id }, { role: "owner" }); // ingest acts as the owner
-  const { Media } = await import("@/lib/db/models");
-  const clip = await Media.create({ workspaceId: client._id, uploadedBy: user._id, storageKey: "check/clip.mp4", url: "https://media.example/clip.mp4", kind: "video", mime: "video/mp4", filename: "clip.mp4", sizeBytes: 1000, status: "ready" });
-  const ingestPost = (await import("@/app/api/ingest/post/route")).POST;
-  const ingestChannels = (await import("@/app/api/ingest/channels/route")).GET;
-  const ingest = { key: "check", method: "POST" };
-  r = await call(ingestChannels, "/api/ingest/channels", { key: "check" });
-  assert.deepEqual(r.body.data.map((c: { platform: string }) => c.platform), ["mastodon"]);
-  for (const body of [{ platforms: ["youtube"] }, { channelIds: [yt.id] }, { channelIds: [yt.id], when: { mode: "now" } }, { youtube: { title: "x" } }]) {
-    r = await call(ingestPost, "/api/ingest/post", { ...ingest, body: { mediaIds: [clip._id.toString()], ...body } });
-    assert.equal(r.body.error?.code, "DASHBOARD_ONLY", JSON.stringify(r.body));
-  }
-  r = await call(ingestPost, "/api/ingest/post", { ...ingest, body: { content: "Clip", mediaIds: [clip._id.toString()] } });
-  assert.equal(r.body.data?.status, "draft", "a pipeline can still leave a draft for a person to post");
-
   // The machine-readable descriptions don't offer it either.
   assert.ok(!JSON.stringify(z.toJSONSchema(apiPostSchema, { io: "input", unrepresentable: "any" })).toLowerCase().includes("youtube"));
   const offered = (tools as unknown as { inputSchema: object }[]).map((t) => JSON.stringify(t.inputSchema)).join();
   assert.ok(!offered.toLowerCase().includes("youtube"), "no MCP tool takes YouTube");
-  ok("YouTube: hidden from the API, MCP and ingest routes, can't be posted to, changed or measured there; automated uploads wait for a person");
+  ok("YouTube: hidden from the API and MCP, can't be posted to, changed or measured there; automated uploads wait for a person");
 }
 
 // ---------- Free plan limits ----------

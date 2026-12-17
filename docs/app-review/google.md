@@ -20,7 +20,8 @@ On 15 December 2026, 2 of the 100 were used.
        **Prepare for verification**, then follow it to the end.
 5. [ ] Answer Google's emails. They often ask for a clearer video or more detail.
    - 17 December 2026: **refused as submitted**, because our API and MCP server could reach YouTube (Developer Policies III.I.15).
-     Fixed by taking YouTube out of the API, MCP and ingest routes. The reply to send is below.
+     Fixed by taking YouTube out of the API and MCP server, and removing the private ingest routes
+     (used by a clip-making program) altogether. The reply to send is below.
 
 ## Keep YouTube out of the API
 
@@ -35,10 +36,10 @@ Send it only after the changes are live on prasaar.site, as a reply in the same 
 ```text
 Hello,
 
-Thank you for the review. We have removed YouTube from our API, our MCP server for AI assistants, and our automation endpoints. The change is live.
+Thank you for the review. We have removed YouTube from our API and our MCP server for AI assistants, and deleted our internal automation endpoints. The change is live.
 
 What changed:
-- The API, MCP server and automation endpoints cannot upload to YouTube, or create, edit, schedule, retry or delete a post that goes to YouTube. Such requests are refused.
+- The API and MCP server cannot upload to YouTube, or create, edit, schedule, retry or delete a post that goes to YouTube. Such requests are refused.
 - They do not return YouTube data. YouTube channels, posts that go to YouTube, video links, view, like and comment counts, and subscriber counts are all left out.
 - YouTube works only in the Prasaar dashboard. A signed-in user chooses the video, title, description, privacy and time of each upload, and saves it themselves.
 - As a second check, our publishing system stops any YouTube upload that was not saved or approved by a person in the dashboard.

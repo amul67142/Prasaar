@@ -15,7 +15,6 @@
     "r2:check": "tsx --tsconfig scripts/tsconfig.json --env-file=.env.production.local scripts/r2-check.mts",
     "youtube:check": "tsx --tsconfig scripts/tsconfig.json scripts/youtube-check.mts",
     "analytics:check": "tsx --tsconfig scripts/tsconfig.json --env-file=.env.local scripts/analytics-check.mts",
-    "ingest:smoke": "tsx --tsconfig scripts/tsconfig.json --env-file=.env.local scripts/ingest-smoke.mts",
     "api:check": "tsx --tsconfig scripts/tsconfig.json --env-file=.env.local scripts/api-check.mts",
     "api:test": "tsx --tsconfig scripts/tsconfig.json --env-file=.env.local scripts/api-test.mts"
   },

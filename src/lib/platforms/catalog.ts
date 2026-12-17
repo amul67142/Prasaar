@@ -5,8 +5,8 @@ export type Platform = (typeof PLATFORMS)[number];
 
 /**
  * Platforms people use only from the dashboard. YouTube's developer policies (III.I.15) don't let us
- * offer its data or uploads through our own API, so the REST API, the MCP server and the ingest
- * routes leave these out completely. Removing one from this list breaks our agreement with Google.
+ * offer its data or uploads through our own API, so the REST API and the MCP server leave
+ * these out completely. Removing one from this list breaks our agreement with Google.
  */
 export const DASHBOARD_ONLY = ["youtube"] as const satisfies readonly Platform[];
 export type ApiPlatform = Exclude<Platform, (typeof DASHBOARD_ONLY)[number]>;
